@@ -16,20 +16,20 @@ import java.util.Collections
 interface SoundPlayer {
 
 
-    fun playSelect()
-
-
     fun playStreak()
+
+
+    fun playError()
 }
 
 
 object SilentSoundPlayer : SoundPlayer {
 
-    override fun playSelect() {
+    override fun playStreak() {
     }
 
 
-    override fun playStreak() {
+    override fun playError() {
     }
 }
 
@@ -51,9 +51,9 @@ class SoundPoolSoundPlayer(context: Context) : SoundPlayer {
 
     private val loadedSoundIds = Collections.synchronizedSet(mutableSetOf<Int>())
 
-    private var selectSoundId = NOT_LOADED
-
     private var streakSoundId = NOT_LOADED
+
+    private var errorSoundId = NOT_LOADED
 
     init {
         soundPool.setOnLoadCompleteListener { _, sampleId, status ->
@@ -62,18 +62,18 @@ class SoundPoolSoundPlayer(context: Context) : SoundPlayer {
             }
         }
 
-        selectSoundId = soundPool.load(context, R.raw.select, LOAD_PRIORITY)
         streakSoundId = soundPool.load(context, R.raw.streak, LOAD_PRIORITY)
-    }
-
-
-    override fun playSelect() {
-        play(selectSoundId)
+        errorSoundId = soundPool.load(context, R.raw.error, LOAD_PRIORITY)
     }
 
 
     override fun playStreak() {
         play(streakSoundId)
+    }
+
+
+    override fun playError() {
+        play(errorSoundId)
     }
 
 

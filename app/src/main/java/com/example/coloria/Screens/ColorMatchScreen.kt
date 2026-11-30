@@ -17,6 +17,9 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -42,6 +45,7 @@ private val ContentInset = ColoriaSpacing.xxl + ColoriaSpacing.lg
 
 private const val CountingBaseDurationMillis = 400
 private const val CountingPerPercentMillis = 5
+private const val ResultPulsePeriodMillis = 100
 
 enum class ColorMatchStage {
     Memorize,
@@ -78,6 +82,13 @@ fun ColorMatchScreen(
         roundFinished = true
 
         val percent = colorSimilarityPercent(targetColor, pickedColor)
+        val streakBeforeRound = streak.soccer
+        val recordBeforeRound = streak.record
+        val isStreakLostAtRecord =
+            percent < STREAK_STEP_PERCENT &&
+                    streakBeforeRound > 0 &&
+                    streakBeforeRound >= recordBeforeRound
+
         logRoundColors(target = targetColor, picked = pickedColor, similarityPercent = percent)
         streak.applyRound(percent)
         showRecordCapsule = streak.isRecordBeatenJustNow
@@ -89,7 +100,10 @@ fun ColorMatchScreen(
 
             percent >= STREAK_STEP_PERCENT -> haptics.success()
 
-            else -> haptics.error()
+            else -> {
+                if (isStreakLostAtRecord) soundPlayer.playError()
+                haptics.error()
+            }
         }
         streak.consumeRecordBeaten()
         similarityPercent = percent
@@ -148,6 +162,7 @@ fun ColorMatchScreen(
                 ColorMatchStage.Result -> ResultContent(
                     percent = similarityPercent ?: 0,
                     showRecordCapsule = showRecordCapsule,
+                    haptics = haptics,
                 )
             }
         }
@@ -179,6 +194,7 @@ fun ColorMatchScreen(
 private fun ResultContent(
     percent: Int,
     showRecordCapsule: Boolean,
+    haptics: com.example.coloria.utils.Haptics,
 ) {
     val phrase = remember(percent) { randomResultPhrase(percent) }
     val animatedValue = remember { Animatable(0f) }
@@ -188,15 +204,29 @@ private fun ResultContent(
         displayedPercent = 0
         animatedValue.snapTo(0f)
 
-        animatedValue.animateTo(
-            targetValue = percent.toFloat(),
-            animationSpec = tween(
-                durationMillis = CountingBaseDurationMillis +
-                        percent.coerceIn(0, 100) * CountingPerPercentMillis,
-                easing = FastOutSlowInEasing,
-            ),
-        ) {
-            displayedPercent = value.toInt()
+        coroutineScope {
+            launch {
+                val duration = CountingBaseDurationMillis +
+                        percent.coerceIn(0, 100) * CountingPerPercentMillis
+                val pulseCount = (duration / ResultPulsePeriodMillis).coerceAtLeast(1)
+
+                repeat(pulseCount) { index ->
+                    val progress = (index + 1f) / pulseCount
+                    haptics.resultPulse(progress)
+                    delay(ResultPulsePeriodMillis.toLong())
+                }
+            }
+
+            animatedValue.animateTo(
+                targetValue = percent.toFloat(),
+                animationSpec = tween(
+                    durationMillis = CountingBaseDurationMillis +
+                            percent.coerceIn(0, 100) * CountingPerPercentMillis,
+                    easing = FastOutSlowInEasing,
+                ),
+            ) {
+                displayedPercent = value.toInt()
+            }
         }
 
         displayedPercent = percent

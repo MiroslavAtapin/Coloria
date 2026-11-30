@@ -59,7 +59,7 @@ class MainActivity : ComponentActivity() {
 private fun Configuration.asLightConfiguration(): Configuration =
     Configuration(this).apply {
         uiMode = (uiMode and Configuration.UI_MODE_NIGHT_MASK.inv()) or
-            Configuration.UI_MODE_NIGHT_NO
+                Configuration.UI_MODE_NIGHT_NO
     }
 
 

@@ -34,7 +34,6 @@ import com.example.coloria.ui.theme.ColoriaShadows
 import com.example.coloria.ui.theme.ColoriaSpacing
 import com.example.coloria.ui.theme.ColoriaTheme
 import com.example.coloria.utils.LocalHaptics
-import com.example.coloria.utils.LocalSoundPlayer
 
 private const val CardAspectRatio = 338f / 200f
 
@@ -118,7 +117,6 @@ private fun GameEntryCard(
     onClick: () -> Unit,
 ) {
     val shape = RoundedCornerShape(CardCornerRadius)
-    val soundPlayer = LocalSoundPlayer.current
     val haptics = LocalHaptics.current
 
     Box(
@@ -139,10 +137,9 @@ private fun GameEntryCard(
             .clickable(
                 role = Role.Button,
                 onClick = {
-                    soundPlayer.playSelect()
                     haptics.press()
                     onClick()
-                },
+                }
             ),
     ) {
         Image(

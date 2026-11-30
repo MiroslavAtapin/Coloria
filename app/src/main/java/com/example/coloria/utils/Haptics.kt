@@ -40,6 +40,9 @@ interface Haptics {
     fun timerPulse(intensity: Float)
 
 
+    fun resultPulse(intensity: Float)
+
+
     fun cancel()
 }
 
@@ -71,6 +74,10 @@ object NoHaptics : Haptics {
 
 
     override fun timerPulse(intensity: Float) {
+    }
+
+
+    override fun resultPulse(intensity: Float) {
     }
 
 
@@ -176,6 +183,18 @@ class AndroidHaptics(
     }
 
 
+    override fun resultPulse(intensity: Float) {
+        if (!isActive()) return
+
+        val progress = intensity.coerceIn(0f, 1f)
+
+        oneShot(
+            durationMs = lerp(ResultPulseMinDurationMs, ResultPulseMaxDurationMs, progress).toLong(),
+            intensity = lerp(ResultPulseMinIntensity, ResultPulseMaxIntensity, progress),
+        )
+    }
+
+
     override fun cancel() {
         vibrator?.cancel()
     }
@@ -267,6 +286,11 @@ class AndroidHaptics(
         const val TimerPulseMaxDurationMs = 42f
         const val TimerPulseMinIntensity = 0.50f
         const val TimerPulseMaxIntensity = 1.00f
+
+        const val ResultPulseMinDurationMs = 12f
+        const val ResultPulseMaxDurationMs = 30f
+        const val ResultPulseMinIntensity = 0.25f
+        const val ResultPulseMaxIntensity = 0.85f
     }
 }
 

@@ -106,6 +106,7 @@ fun ColorSpotScreen(
             nextRound()
         } else {
             streak.applyRound(LOSE_PERCENT)
+            soundPlayer.playError()
             haptics.error()
             pickedIndex = index
             stage = ColorSpotStage.Lost

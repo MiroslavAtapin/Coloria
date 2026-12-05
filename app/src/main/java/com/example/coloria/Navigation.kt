@@ -16,11 +16,15 @@ import androidx.compose.ui.platform.LocalContext
 import com.example.coloria.Screens.ColorMatchScreen
 import com.example.coloria.Screens.ColorSpotScreen
 import com.example.coloria.Screens.HomeScreen
+import com.example.coloria.Screens.SettingsScreen
 import com.example.coloria.Screens.WelcomeScreen
 import com.example.coloria.ui.theme.ColoriaSpacing
 import com.example.coloria.utils.COLOR_SPOT_RECORD_KEY
 import com.example.coloria.utils.DataStoreOnboardingStorage
 import com.example.coloria.utils.DataStoreStreakStorage
+import com.example.coloria.utils.LocalAppSettings
+import com.example.coloria.utils.LocalSettingsStorage
+import com.example.coloria.utils.LocalSoundPlayer
 import com.example.coloria.utils.StreakState
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -30,6 +34,7 @@ import kotlinx.coroutines.launch
 enum class Screen {
     Welcome,
     Home,
+    Settings,
     ColorMatch,
     ColorSpot,
 }
@@ -39,6 +44,9 @@ fun AppNavigation() {
     val context = LocalContext.current.applicationContext
     val storage = remember { DataStoreOnboardingStorage(context) }
     val scope = rememberCoroutineScope()
+    val settings = LocalAppSettings.current
+    val settingsStorage = LocalSettingsStorage.current
+    val soundPlayer = LocalSoundPlayer.current
 
     var isWelcomeShown by remember { mutableStateOf<Boolean?>(null) }
     var currentScreen by remember { mutableStateOf(Screen.Home) }
@@ -82,11 +90,30 @@ fun AppNavigation() {
             Screen.Home -> HomeScreen(
                 onGameOneClick = { currentScreen = Screen.ColorMatch },
                 onGameTwoClick = { currentScreen = Screen.ColorSpot },
+                onSettingsClick = { currentScreen = Screen.Settings },
+            )
+
+            Screen.Settings -> SettingsScreen(
+                settings = settings,
+                onHomeClick = { currentScreen = Screen.Home },
+                onSoundChange = { enabled ->
+                    soundPlayer.playToggle(enabled, isSoundSetting = true)
+                    scope.launch { settingsStorage?.setSoundEnabled(enabled) }
+                },
+                onVibrationChange = { enabled ->
+                    soundPlayer.playToggle(enabled)
+                    scope.launch { settingsStorage?.setVibrationEnabled(enabled) }
+                },
+                onTimerChange = { enabled ->
+                    soundPlayer.playToggle(enabled)
+                    scope.launch { settingsStorage?.setPreparationTimerEnabled(enabled) }
+                },
             )
 
             Screen.ColorMatch -> ColorMatchScreen(
                 onHomeClick = { currentScreen = Screen.Home },
                 streak = streak,
+                preparationTimerEnabled = settings.preparationTimerEnabled,
             )
 
             Screen.ColorSpot -> ColorSpotScreen(

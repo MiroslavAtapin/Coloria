@@ -10,6 +10,8 @@ data class ColoriaTextStyles(
 
     val headlineLarge: TextStyle = HeadlineLargeStyle,
 
+    val headlineMedium: TextStyle = HeadlineMediumStyle,
+
     val headlineSmall: TextStyle = HeadlineSmallStyle,
 
     val titleLarge: TextStyle = TitleLargeStyle,

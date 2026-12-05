@@ -23,7 +23,6 @@ import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
-import com.example.coloria.ui.theme.ColoriaRadii
 import com.example.coloria.ui.theme.ColoriaShadowRenderer
 import com.example.coloria.ui.theme.ColoriaShadows
 import com.example.coloria.ui.theme.ColoriaSpacing
@@ -40,7 +39,7 @@ fun GameCard(
     splitLabels: Pair<String, String>? = null,
     content: @Composable ColumnScope.() -> Unit = {},
 ) {
-    val cornerRadius = ColoriaRadii.Medium
+    val cornerRadius = 48.dp
     val shape = RoundedCornerShape(cornerRadius)
 
     Box(

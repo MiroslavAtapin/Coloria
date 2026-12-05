@@ -1,3 +1,8 @@
 <resources>
     <string name="app_name">Coloria</string>
+    <string name="color_match_prepare">Приготовься запоминать цвет</string>
+    <string name="settings_title">Настройки</string>
+    <string name="settings_sound">Звук</string>
+    <string name="settings_vibration">Вибрация</string>
+    <string name="settings_timer">Таймер</string>
 </resources>

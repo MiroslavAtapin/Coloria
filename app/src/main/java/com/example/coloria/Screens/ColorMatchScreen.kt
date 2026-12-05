@@ -23,6 +23,7 @@ import kotlinx.coroutines.launch
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import com.example.coloria.Components.AppBar
@@ -30,6 +31,7 @@ import com.example.coloria.Components.Button
 import com.example.coloria.Components.ColorPicker
 import com.example.coloria.Components.GameCard
 import com.example.coloria.Components.RecordCapsule
+import com.example.coloria.R
 import com.example.coloria.ui.theme.ColoriaSpacing
 import com.example.coloria.ui.theme.ColoriaTheme
 import com.example.coloria.utils.CountdownTimer
@@ -43,6 +45,7 @@ import com.example.coloria.utils.randomResultPhrase
 
 private val ContentInset = ColoriaSpacing.xxl + ColoriaSpacing.lg
 
+private const val PreparationSeconds = 3
 private const val CountingBaseDurationMillis = 400
 private const val CountingPerPercentMillis = 5
 private const val ResultPulsePeriodMillis = 100
@@ -57,7 +60,14 @@ enum class ColorMatchStage {
 fun ColorMatchScreen(
     onHomeClick: () -> Unit,
     streak: StreakState,
+    preparationTimerEnabled: Boolean = true,
 ) {
+    var isPreparing by remember { mutableStateOf(preparationTimerEnabled) }
+    if (isPreparing) {
+        PreparationContent(onFinish = { isPreparing = false })
+        return
+    }
+
     var targetColor by remember { mutableStateOf(randomColor()) }
     var stage by remember { mutableStateOf(ColorMatchStage.Memorize) }
     var pickedColor by remember { mutableStateOf(Color.White) }
@@ -191,6 +201,37 @@ fun ColorMatchScreen(
 }
 
 @Composable
+private fun PreparationContent(onFinish: () -> Unit) {
+    var secondsLeft by remember { mutableStateOf(PreparationSeconds) }
+
+    LaunchedEffect(Unit) {
+        for (second in PreparationSeconds downTo 1) {
+            secondsLeft = second
+            delay(1_000L)
+        }
+        onFinish()
+    }
+
+    Column(
+        modifier = Modifier.fillMaxSize(),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(ColoriaSpacing.md, Alignment.CenterVertically),
+    ) {
+        Text(
+            text = secondsLeft.toString(),
+            style = ColoriaTheme.typography.headlineLarge,
+            color = ColoriaTheme.colors.accentPrimary,
+        )
+        Text(
+            text = stringResource(R.string.color_match_prepare),
+            style = ColoriaTheme.typography.bodyLarge,
+            color = ColoriaTheme.colors.textPrimary,
+            textAlign = TextAlign.Center,
+        )
+    }
+}
+
+@Composable
 private fun ResultContent(
     percent: Int,
     showRecordCapsule: Boolean,
@@ -246,7 +287,7 @@ private fun ResultContent(
         ) {
             Text(
                 text = "$displayedPercent%",
-                style = ColoriaTheme.typography.headlineLarge,
+                style = ColoriaTheme.typography.headlineMedium,
                 color = ColoriaTheme.colors.textPrimary,
             )
 

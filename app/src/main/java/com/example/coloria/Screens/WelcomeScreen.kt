@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -19,6 +20,7 @@ import com.example.coloria.Components.Button
 import com.example.coloria.R
 import com.example.coloria.ui.theme.ColoriaSpacing
 import com.example.coloria.ui.theme.ColoriaTheme
+import com.example.coloria.ui.theme.proportionalScreenWidth
 
 @Composable
 fun WelcomeScreen(onAcceptClick: () -> Unit) {
@@ -34,31 +36,32 @@ fun WelcomeScreen(onAcceptClick: () -> Unit) {
         )
 
         Column(
-            modifier = Modifier.padding(top = ColoriaSpacing.xl),
-            horizontalAlignment = Alignment.CenterHorizontally,
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(top = ColoriaSpacing.xl),
+            horizontalAlignment = Alignment.Start,
             verticalArrangement = Arrangement.spacedBy(ColoriaSpacing.sm),
         ) {
             Text(
-                text = "Добро пожаловать!",
-                style = ColoriaTheme.typography.headlineSmall,
+                text = "Мир ярче,\nчем кажется.",
+                style = ColoriaTheme.typography.headlineLarge,
                 color = ColoriaTheme.colors.textPrimary,
-                textAlign = TextAlign.Center,
+                textAlign = TextAlign.Start,
             )
             Text(
-                text = "Lorem ipsum dolor sit amet consectetur adipiscing elit. Quisque faucibus ex sapien vitae pellentesque sem",
+                text = "Замечай тонкие оттенки, запоминай\nцвета и открывай новое в привычном.",
                 style = ColoriaTheme.typography.bodyLarge,
                 color = ColoriaTheme.colors.textSecondary,
-                textAlign = TextAlign.Center,
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = ColoriaSpacing.lg),
+                textAlign = TextAlign.Start,
             )
         }
 
         Button(
             text = "Принять",
             onClick = onAcceptClick,
-            modifier = Modifier.padding(top = ColoriaSpacing.xxl),
+            modifier = Modifier
+                .width(proportionalScreenWidth())
+                .padding(top = ColoriaSpacing.xxl),
         )
     }
 }

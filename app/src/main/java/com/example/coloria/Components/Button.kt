@@ -4,7 +4,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.defaultMinSize
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
@@ -45,7 +45,7 @@ fun Button(
                 }
             }
             .background(backgroundColor, shape)
-            .defaultMinSize(minHeight = 48.dp)
+            .height(46.dp)
             .clip(shape)
             .clickable(
                 role = Role.Button,

@@ -13,7 +13,7 @@ object ColoriaPalette {
 
     val BackgroundSurface = Color(0xFFF0EEE8)
 
-    val AccentPrimary = Color(0xFFE76F51)
+    val AccentPrimary = Color(0xFFFF6E4A)
 
 
     val AccentSecondary = Color(0xFFF6C6BB)

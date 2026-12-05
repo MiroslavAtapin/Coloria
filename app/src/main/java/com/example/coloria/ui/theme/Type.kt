@@ -21,6 +21,14 @@ val MulishFamily = FontFamily(
 val HeadlineLargeStyle = TextStyle(
     fontFamily = MulishFamily,
     fontWeight = FontWeight.Bold,
+    fontSize = 40.sp,
+    lineHeight = 40.sp,
+)
+
+
+val HeadlineMediumStyle = TextStyle(
+    fontFamily = MulishFamily,
+    fontWeight = FontWeight.Bold,
     fontSize = 32.sp,
     lineHeight = 40.sp,
 )
@@ -92,9 +100,9 @@ val ColoriaTypography = Typography(
     bodyMedium = BodyMediumStyle,
     bodySmall = BodySmallStyle,
     displayLarge = HeadlineLargeStyle,
-    displayMedium = HeadlineLargeStyle,
+    displayMedium = HeadlineMediumStyle,
     displaySmall = HeadlineSmallStyle,
-    headlineMedium = HeadlineSmallStyle,
+    headlineMedium = HeadlineMediumStyle,
     labelLarge = TitleMediumStyle,
     labelMedium = BodyMediumStyle,
     labelSmall = BodySmallStyle,

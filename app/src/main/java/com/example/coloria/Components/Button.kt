@@ -1,3 +1,4 @@
+
 package com.example.coloria.Components
 
 import androidx.compose.foundation.background
@@ -21,6 +22,7 @@ import com.example.coloria.ui.theme.ColoriaShadowRenderer
 import com.example.coloria.ui.theme.ColoriaShadows
 import com.example.coloria.ui.theme.ColoriaTheme
 import com.example.coloria.utils.LocalHaptics
+import com.example.coloria.utils.LocalSoundPlayer
 
 @Composable
 fun Button(
@@ -31,6 +33,7 @@ fun Button(
     val backgroundColor = ColoriaTheme.colors.accentPrimary
     val shape = RoundedCornerShape(ColoriaRadii.Maximal)
     val haptics = LocalHaptics.current
+    val sounds = LocalSoundPlayer.current
 
     Box(
         modifier = modifier
@@ -51,6 +54,7 @@ fun Button(
                 role = Role.Button,
                 onClick = {
                     haptics.press()
+                    sounds.playTap()
                     onClick()
                 },
             )

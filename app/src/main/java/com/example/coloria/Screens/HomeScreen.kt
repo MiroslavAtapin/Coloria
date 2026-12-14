@@ -1,3 +1,4 @@
+
 package com.example.coloria.Screens
 
 import androidx.annotation.DrawableRes
@@ -39,6 +40,7 @@ import com.example.coloria.ui.theme.ColoriaSpacing
 import com.example.coloria.ui.theme.ColoriaTheme
 import com.example.coloria.ui.theme.proportionalScreenWidth
 import com.example.coloria.utils.LocalHaptics
+import com.example.coloria.utils.LocalSoundPlayer
 
 private const val CardAspectRatio = 295f / 176f
 
@@ -57,6 +59,7 @@ fun HomeScreen(
     onSettingsClick: () -> Unit,
 ) {
     val haptics = LocalHaptics.current
+    val sounds = LocalSoundPlayer.current
 
     Column(
         modifier = Modifier.fillMaxSize(),
@@ -120,6 +123,7 @@ fun HomeScreen(
             modifier = Modifier
                 .clickable(role = Role.Button) {
                     haptics.press()
+                    sounds.playTap()
                     onSettingsClick()
                 }
                 .padding(horizontal = ColoriaSpacing.lg, vertical = ColoriaSpacing.lg),
@@ -141,6 +145,7 @@ private fun GameEntryCard(
 ) {
     val shape = RoundedCornerShape(CardCornerRadius)
     val haptics = LocalHaptics.current
+    val sounds = LocalSoundPlayer.current
 
     Box(
         modifier = Modifier
@@ -161,6 +166,7 @@ private fun GameEntryCard(
                 role = Role.Button,
                 onClick = {
                     haptics.press()
+                    sounds.playTap()
                     onClick()
                 }
             ),

@@ -1,3 +1,4 @@
+
 package com.example.coloria.Screens
 
 import androidx.activity.compose.BackHandler
@@ -37,6 +38,7 @@ import com.example.coloria.ui.theme.ColoriaShadows
 import com.example.coloria.ui.theme.ColoriaSpacing
 import com.example.coloria.ui.theme.ColoriaTheme
 import com.example.coloria.utils.AppSettings
+import com.example.coloria.utils.LocalHaptics
 
 private val SettingsCardRadius = 24.dp
 private val SettingIconRadius = 14.dp
@@ -50,6 +52,7 @@ fun SettingsScreen(
     onTimerChange: (Boolean) -> Unit,
 ) {
     BackHandler(onBack = onHomeClick)
+
     Column(modifier = Modifier.fillMaxSize()) {
         AppBar(
             title = stringResource(R.string.settings_title),
@@ -57,6 +60,7 @@ fun SettingsScreen(
         )
 
         val shape = RoundedCornerShape(SettingsCardRadius)
+
         Column(
             modifier = Modifier
                 .weight(1f)
@@ -86,14 +90,18 @@ fun SettingsScreen(
                     checked = settings.soundEnabled,
                     onCheckedChange = onSoundChange,
                 )
+
                 SettingsDivider()
+
                 SettingRow(
                     iconRes = R.drawable.ic_vibro,
                     label = stringResource(R.string.settings_vibration),
                     checked = settings.vibrationEnabled,
                     onCheckedChange = onVibrationChange,
                 )
+
                 SettingsDivider()
+
                 SettingRow(
                     iconRes = R.drawable.ic_timer,
                     label = stringResource(R.string.settings_timer),
@@ -123,12 +131,21 @@ private fun SettingRow(
     onCheckedChange: (Boolean) -> Unit,
 ) {
     val shape = RoundedCornerShape(SettingIconRadius)
+    val haptics = LocalHaptics.current
+
     Row(
         modifier = Modifier
             .fillMaxWidth()
             .heightIn(min = 48.dp)
             .clip(shape)
-            .toggleable(value = checked, role = Role.Switch, onValueChange = onCheckedChange),
+            .toggleable(
+                value = checked,
+                role = Role.Switch,
+                onValueChange = {
+                    haptics.toggle()
+                    onCheckedChange(it)
+                },
+            ),
         horizontalArrangement = Arrangement.spacedBy(ColoriaSpacing.md),
         verticalAlignment = Alignment.CenterVertically,
     ) {
@@ -145,12 +162,17 @@ private fun SettingRow(
                 modifier = Modifier.size(24.dp),
             )
         }
+
         Text(
             text = label,
             style = ColoriaTheme.typography.titleMedium,
             color = ColoriaTheme.colors.textPrimary,
             modifier = Modifier.weight(1f),
         )
-        Switch(checked = checked, onCheckedChange = null)
+
+        Switch(
+            checked = checked,
+            onCheckedChange = null,
+        )
     }
 }

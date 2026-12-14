@@ -1,3 +1,4 @@
+
 package com.example.coloria.utils
 
 import androidx.compose.foundation.layout.Box
@@ -16,23 +17,17 @@ import com.example.coloria.ui.theme.ColoriaTheme
 import kotlinx.coroutines.delay
 
 private const val TICK_MS = 10L
-
 private const val QUIET_FRACTION = 0.45f
-private const val SLOW_PERIOD_MS = 280f
-private const val FAST_PERIOD_MS = 90f
-private const val MIN_PULSE_INTENSITY = 0.50f
-private const val MAX_PULSE_INTENSITY = 1.00f
+private const val PULSE_PERIOD_MS = 100L
 
-
-internal class TimerPulsePacer(private val totalMillis: Long) {
-
+internal class TimerPulsePacer(
+    private val totalMillis: Long,
+) {
     private var nextPulseRemaining = NOT_SCHEDULED
-
 
     fun reset() {
         nextPulseRemaining = NOT_SCHEDULED
     }
-
 
     fun advance(remainingMillis: Long): Float? {
         val total = totalMillis.coerceAtLeast(1L)
@@ -46,21 +41,23 @@ internal class TimerPulsePacer(private val totalMillis: Long) {
 
         if (remainingMillis > nextPulseRemaining) return null
 
-        val progress = (1f - remainingMillis.toFloat() / total).coerceIn(QUIET_FRACTION, 1f)
-        val ramp = (progress - QUIET_FRACTION) / (1f - QUIET_FRACTION)
-        val period = SLOW_PERIOD_MS + (FAST_PERIOD_MS - SLOW_PERIOD_MS) * ramp
+        val progress = (
+                1f - remainingMillis.toFloat() / total
+                ).coerceIn(QUIET_FRACTION, 1f)
 
-        nextPulseRemaining = remainingMillis - period.toLong()
+        val pulseProgress = (
+                (progress - QUIET_FRACTION) / (1f - QUIET_FRACTION)
+                ).coerceIn(0f, 1f)
 
-        return MIN_PULSE_INTENSITY + (MAX_PULSE_INTENSITY - MIN_PULSE_INTENSITY) * ramp
+        nextPulseRemaining = remainingMillis - PULSE_PERIOD_MS
+
+        return pulseProgress
     }
-
 
     private companion object {
         const val NOT_SCHEDULED = -1L
     }
 }
-
 
 @Composable
 fun CountdownTimer(
@@ -69,9 +66,15 @@ fun CountdownTimer(
     onFinish: () -> Unit = {},
 ) {
     val totalMillis = seconds * 1000L
-    var millisLeft by remember(seconds) { mutableLongStateOf(totalMillis) }
+
+    var millisLeft by remember(seconds) {
+        mutableLongStateOf(totalMillis)
+    }
+
     val haptics = LocalHaptics.current
-    val pacer = remember(seconds) { TimerPulsePacer(totalMillis) }
+    val pacer = remember(seconds) {
+        TimerPulsePacer(totalMillis)
+    }
 
     LaunchedEffect(seconds) {
         millisLeft = totalMillis
@@ -82,14 +85,20 @@ fun CountdownTimer(
             delay(TICK_MS)
             millisLeft = (millisLeft - TICK_MS).coerceAtLeast(0)
 
-            val pulse = pacer.advance(millisLeft)
-            if (pulse != null) haptics.timerPulse(pulse)
+            val pulseProgress = pacer.advance(millisLeft)
+
+            if (pulseProgress != null) {
+                haptics.timerPulse(pulseProgress)
+            }
         }
+
         onFinish()
     }
 
     DisposableEffect(seconds) {
-        onDispose { haptics.cancel() }
+        onDispose {
+            haptics.cancel()
+        }
     }
 
     Box(

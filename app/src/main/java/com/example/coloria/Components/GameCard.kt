@@ -71,7 +71,7 @@ fun GameCard(
         Column(
             modifier = Modifier
                 .fillMaxSize()
-                .padding(ColoriaSpacing.lg),
+                .padding(ColoriaSpacing.md),
             verticalArrangement = Arrangement.spacedBy(ColoriaSpacing.lg),
             content = content,
         )

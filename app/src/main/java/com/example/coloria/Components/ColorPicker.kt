@@ -29,6 +29,7 @@ import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
 import com.example.coloria.ui.theme.ColoriaRadii
 import com.example.coloria.ui.theme.ColoriaSpacing
+import com.example.coloria.ui.theme.proportionalScreenWidth
 import com.example.coloria.utils.LocalHaptics
 
 private val HueColors = listOf(
@@ -96,19 +97,14 @@ fun ColorPicker(
     }
 
     BoxWithConstraints(modifier = modifier) {
-        val sliderWidth = SliderWidth
-        val gapWidth = ColoriaSpacing.md
-        val verticalInset = 20.dp
-        val maxFieldWidth = 360.dp
+        val desiredWidth = minOf(proportionalScreenWidth(divisor = 1.4), maxWidth)
+            .coerceAtLeast(0.dp)
+        val sliderWidth = minOf(SliderWidth, desiredWidth)
+        val gapWidth = minOf(ColoriaSpacing.md, (desiredWidth - sliderWidth).coerceAtLeast(0.dp))
+        val availableWidth = (desiredWidth - sliderWidth - gapWidth).coerceAtLeast(0.dp)
+        val availableHeight = (maxHeight - ColoriaSpacing.md * 2).coerceAtLeast(0.dp)
 
-        val availableWidth = maxWidth - sliderWidth - gapWidth
-        val availableHeight = maxHeight - verticalInset * 2
-
-        val fieldWidth = minOf(
-            availableWidth,
-            availableHeight * PickerAspectRatio,
-            maxFieldWidth,
-        )
+        val fieldWidth = minOf(availableWidth, availableHeight * PickerAspectRatio)
 
         val fieldHeight = fieldWidth / PickerAspectRatio
 
@@ -158,12 +154,12 @@ fun ColorPicker(
             }
         }
 
-        Spacer(modifier = Modifier.width(ColoriaSpacing.md))
+        Spacer(modifier = Modifier.width(gapWidth))
 
         Box(
             modifier = Modifier
                 .height(fieldHeight)
-                .width(SliderWidth)
+                .width(sliderWidth)
                 .clip(RoundedCornerShape(12.dp))
                 .onSizeChanged { sliderSize = it }
                 .pointerInput(Unit) {

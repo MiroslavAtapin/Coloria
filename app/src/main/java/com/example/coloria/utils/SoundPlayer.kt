@@ -1,3 +1,4 @@
+
 package com.example.coloria.utils
 
 import android.content.Context
@@ -13,22 +14,21 @@ import androidx.compose.ui.platform.LocalContext
 import com.example.coloria.R
 import java.util.Collections
 
-
 interface SoundPlayer {
+    fun playTap()
     fun playStreak()
     fun playError()
     fun playToggle(checked: Boolean, isSoundSetting: Boolean = false)
 }
 
 object SilentSoundPlayer : SoundPlayer {
+    override fun playTap() = Unit
     override fun playStreak() = Unit
     override fun playError() = Unit
     override fun playToggle(checked: Boolean, isSoundSetting: Boolean) = Unit
 }
 
-
 val LocalSoundPlayer = compositionLocalOf<SoundPlayer> { SilentSoundPlayer }
-
 
 class SoundPoolSoundPlayer(context: Context) : SoundPlayer {
 
@@ -44,15 +44,12 @@ class SoundPoolSoundPlayer(context: Context) : SoundPlayer {
 
     private val loadedSoundIds = Collections.synchronizedSet(mutableSetOf<Int>())
 
+    private var tapSoundId = NOT_LOADED
     private var streakSoundId = NOT_LOADED
-
     private var errorSoundId = NOT_LOADED
-
     private var toggleOnSoundId = NOT_LOADED
-
     private var toggleOffSoundId = NOT_LOADED
 
-    // SoundPool keeps at most MAX_STREAMS streams of the same priority.
     private val recentGameStreams = ArrayDeque<Int>()
     private var toggleStreamId = 0
 
@@ -72,37 +69,45 @@ class SoundPoolSoundPlayer(context: Context) : SoundPlayer {
             }
         }
 
+        tapSoundId = soundPool.load(context, R.raw.tap, LOAD_PRIORITY)
         streakSoundId = soundPool.load(context, R.raw.streak, LOAD_PRIORITY)
         errorSoundId = soundPool.load(context, R.raw.error, LOAD_PRIORITY)
         toggleOnSoundId = soundPool.load(context, R.raw.toogle_on, LOAD_PRIORITY)
         toggleOffSoundId = soundPool.load(context, R.raw.toogle_off, LOAD_PRIORITY)
     }
 
+    override fun playTap() = playGameSound(tapSoundId)
 
     override fun playStreak() = playGameSound(streakSoundId)
 
     override fun playError() = playGameSound(errorSoundId)
 
     override fun playToggle(checked: Boolean, isSoundSetting: Boolean) {
-        // The sound switch itself confirms the transition even when re-enabling from mute.
         if (!enabled && !isSoundSetting) return
-        if (toggleStreamId != 0) soundPool.stop(toggleStreamId)
+
+        if (toggleStreamId != 0) {
+            soundPool.stop(toggleStreamId)
+        }
+
         toggleStreamId = play(if (checked) toggleOnSoundId else toggleOffSoundId)
     }
 
     private fun playGameSound(soundId: Int) {
         if (!enabled) return
+
         val streamId = play(soundId)
         if (streamId == 0) return
-        if (recentGameStreams.size == MAX_STREAMS) recentGameStreams.removeFirst()
+
+        if (recentGameStreams.size == MAX_STREAMS) {
+            recentGameStreams.removeFirst()
+        }
+
         recentGameStreams.addLast(streamId)
     }
-
 
     fun release() {
         soundPool.release()
     }
-
 
     private fun play(soundId: Int): Int {
         if (!loadedSoundIds.contains(soundId)) return 0
@@ -117,7 +122,6 @@ class SoundPoolSoundPlayer(context: Context) : SoundPlayer {
         )
     }
 
-
     private companion object {
         const val NOT_LOADED = 0
         const val MAX_STREAMS = 4
@@ -130,7 +134,6 @@ class SoundPoolSoundPlayer(context: Context) : SoundPlayer {
     }
 }
 
-
 @Composable
 fun SoundsProvider(
     enabled: Boolean = true,
@@ -138,10 +141,15 @@ fun SoundsProvider(
 ) {
     val context = LocalContext.current.applicationContext
     val player = remember(context) { SoundPoolSoundPlayer(context) }
-    SideEffect { player.enabled = enabled }
+
+    SideEffect {
+        player.enabled = enabled
+    }
 
     DisposableEffect(player) {
-        onDispose { player.release() }
+        onDispose {
+            player.release()
+        }
     }
 
     CompositionLocalProvider(

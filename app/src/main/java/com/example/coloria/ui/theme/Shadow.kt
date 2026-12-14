@@ -41,6 +41,13 @@ object ColoriaShadows {
         color = ColoriaPalette.ShadowColor,
     )
 
+    val ExtraSmall = ColoriaShadow(
+        layers = listOf(
+            layer(y = 2.dp, blur = 6.dp, spread = (-2).dp),
+            layer(y = 3.dp, blur = 10.dp, spread = (-2).dp),
+        )
+    )
+
 
     val Small = ColoriaShadow(
         layers = listOf(

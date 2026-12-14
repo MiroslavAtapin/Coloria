@@ -1,3 +1,4 @@
+
 package com.example.coloria.utils
 
 import android.content.Context
@@ -18,6 +19,7 @@ import androidx.compose.ui.platform.LocalView
 interface Haptics {
     fun press()
     fun selection()
+    fun toggle()
     fun success()
     fun error()
     fun record()
@@ -30,6 +32,7 @@ interface Haptics {
 object NoHaptics : Haptics {
     override fun press() = Unit
     override fun selection() = Unit
+    override fun toggle() = Unit
     override fun success() = Unit
     override fun error() = Unit
     override fun record() = Unit
@@ -41,12 +44,6 @@ object NoHaptics : Haptics {
 
 val LocalHaptics = compositionLocalOf<Haptics> { NoHaptics }
 
-/**
- * Soft, short and clearly noticeable haptic feedback for Coloria.
- *
- * The timer deliberately uses the same pulse curve as the result animation,
- * so both interactions have the same soft tactile character.
- */
 class AndroidHaptics(
     context: Context,
     private val view: View?,
@@ -66,46 +63,42 @@ class AndroidHaptics(
 
     override fun press() {
         if (!isActive()) return
-
-        // Prefer Android's system-managed, subtle touch feedback.
         if (performSystemHaptic(HapticFeedbackConstants.VIRTUAL_KEY)) return
 
-        oneShot(
-            durationMs = PressDurationMs,
-            intensity = PressIntensity,
-        )
+        oneShot(PressDurationMs, PressIntensity)
     }
 
     override fun selection() {
         if (!isActive()) return
-
         if (performSystemHaptic(HapticFeedbackConstants.CLOCK_TICK)) return
 
-        oneShot(
-            durationMs = SelectionDurationMs,
-            intensity = SelectionIntensity,
-        )
+        oneShot(SelectionDurationMs, SelectionIntensity)
+    }
+
+    override fun toggle() {
+        if (!isActive()) return
+
+        val constant = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+            HapticFeedbackConstants.SEGMENT_TICK
+        } else {
+            HapticFeedbackConstants.CLOCK_TICK
+        }
+
+        if (performSystemHaptic(constant)) return
+
+        oneShot(ToggleDurationMs, ToggleIntensity)
     }
 
     override fun success() {
         if (!isActive()) return
-
-        oneShot(
-            durationMs = SuccessDurationMs,
-            intensity = SuccessIntensity,
-        )
+        oneShot(SuccessDurationMs, SuccessIntensity)
     }
 
     override fun error() {
         if (!isActive()) return
 
         waveform(
-            timings = longArrayOf(
-                0L,
-                ErrorPulseDurationMs,
-                ErrorGapMs,
-                ErrorPulseDurationMs,
-            ),
+            timings = longArrayOf(0L, ErrorPulseDurationMs, ErrorGapMs, ErrorPulseDurationMs),
             amplitudes = intArrayOf(
                 0,
                 amplitude(ErrorIntensity),
@@ -140,15 +133,10 @@ class AndroidHaptics(
 
     override fun timerStart() {
         if (!isActive()) return
-
-        oneShot(
-            durationMs = TimerStartDurationMs,
-            intensity = TimerStartIntensity,
-        )
+        oneShot(TimerStartDurationMs, TimerStartIntensity)
     }
 
     override fun timerPulse(intensity: Float) {
-        // Keep timer pulses identical in character to result pulses.
         resultPulse(intensity)
     }
 
@@ -181,9 +169,6 @@ class AndroidHaptics(
     private fun performSystemHaptic(constant: Int): Boolean {
         val target = view ?: return false
         if (!target.isHapticFeedbackEnabled) return false
-
-        // performHapticFeedback can return false; only treat it as handled
-        // when Android confirms that feedback was performed.
         return target.performHapticFeedback(constant)
     }
 
@@ -196,9 +181,7 @@ class AndroidHaptics(
         val level = amplitude(intensity)
 
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-            target.vibrate(
-                VibrationEffect.createOneShot(duration, level),
-            )
+            target.vibrate(VibrationEffect.createOneShot(duration, level))
         } else {
             @Suppress("DEPRECATION")
             target.vibrate(duration)
@@ -213,15 +196,9 @@ class AndroidHaptics(
 
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
             target.vibrate(
-                VibrationEffect.createWaveform(
-                    timings,
-                    amplitudes,
-                    NoRepeat,
-                ),
+                VibrationEffect.createWaveform(timings, amplitudes, NoRepeat),
             )
         } else {
-            // Use the legacy waveform API rather than one long vibration.
-            // This preserves the pauses between soft pulses on older Android.
             @Suppress("DEPRECATION")
             target.vibrate(timings, NoRepeat)
         }
@@ -230,8 +207,6 @@ class AndroidHaptics(
     private fun amplitude(intensity: Float): Int {
         val clamped = intensity.coerceIn(0f, 1f)
 
-        // Devices without amplitude control cannot vary strength in software.
-        // Short pulse durations still help keep their feedback restrained.
         if (!hasAmplitudeControl) return MaxAmplitude
 
         return (MaxAmplitude * clamped)
@@ -254,35 +229,33 @@ class AndroidHaptics(
         const val NoRepeat = -1
         const val MaxAmplitude = 255
 
-        // Subtle interaction feedback.
-        const val PressDurationMs = 9L
-        const val PressIntensity = 0.25f
+        const val PressDurationMs = 7L
+        const val PressIntensity = 0.16f
 
-        const val SelectionDurationMs = 7L
-        const val SelectionIntensity = 0.18f
+        const val SelectionDurationMs = 6L
+        const val SelectionIntensity = 0.12f
 
-        // A single, warm-feeling confirmation pulse.
-        const val SuccessDurationMs = 17L
-        const val SuccessIntensity = 0.55f
+        const val ToggleDurationMs = 7L
+        const val ToggleIntensity = 0.12f
 
-        // Two short, gentle pulses instead of a harsh warning buzz.
-        const val ErrorPulseDurationMs = 12L
+        const val SuccessDurationMs = 14L
+        const val SuccessIntensity = 0.42f
+
+        const val ErrorPulseDurationMs = 10L
         const val ErrorGapMs = 68L
-        const val ErrorIntensity = 0.34f
+        const val ErrorIntensity = 0.24f
 
-        // Three restrained pulses with a gradual increase.
-        const val RecordFirstDurationMs = 12L
-        const val RecordSecondDurationMs = 14L
-        const val RecordThirdDurationMs = 17L
+        const val RecordFirstDurationMs = 10L
+        const val RecordSecondDurationMs = 12L
+        const val RecordThirdDurationMs = 14L
         const val RecordGapMs = 58L
-        const val RecordFirstIntensity = 0.25f
-        const val RecordSecondIntensity = 0.34f
-        const val RecordThirdIntensity = 0.44f
+        const val RecordFirstIntensity = 0.18f
+        const val RecordSecondIntensity = 0.25f
+        const val RecordThirdIntensity = 0.34f
 
-        const val TimerStartDurationMs = 16L
-        const val TimerStartIntensity = 0.48f
+        const val TimerStartDurationMs = 12L
+        const val TimerStartIntensity = 0.32f
 
-        // Preserve the existing result-pulse feel; timerPulse uses this curve too.
         const val ResultPulseMinDurationMs = 12f
         const val ResultPulseMaxDurationMs = 30f
         const val ResultPulseMinIntensity = 0.25f
@@ -303,6 +276,7 @@ fun HapticsProvider(
 ) {
     val context = LocalContext.current.applicationContext
     val view = LocalView.current
+
     val haptics = remember(context, view) {
         AndroidHaptics(context, view)
     }

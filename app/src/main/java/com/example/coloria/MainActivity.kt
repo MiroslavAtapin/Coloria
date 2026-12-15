@@ -8,10 +8,7 @@ import androidx.activity.SystemBarStyle
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import com.example.coloria.ui.theme.ColoriaTheme
-import com.example.coloria.utils.HapticsProvider
-import com.example.coloria.utils.LocalAppSettings
 import com.example.coloria.utils.SettingsProvider
-import com.example.coloria.utils.SoundsProvider
 
 class MainActivity : ComponentActivity() {
 
@@ -30,12 +27,7 @@ class MainActivity : ComponentActivity() {
         setContent {
             ColoriaTheme {
                 SettingsProvider {
-                    val settings = LocalAppSettings.current
-                    HapticsProvider(enabled = settings.vibrationEnabled) {
-                        SoundsProvider(enabled = settings.soundEnabled) {
-                            AppNavigation()
-                        }
-                    }
+                    AppNavigation()
                 }
             }
         }

@@ -17,9 +17,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
-import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.delay
-import kotlinx.coroutines.launch
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -35,9 +33,6 @@ import com.example.coloria.R
 import com.example.coloria.ui.theme.ColoriaSpacing
 import com.example.coloria.ui.theme.ColoriaTheme
 import com.example.coloria.utils.CountdownTimer
-import com.example.coloria.utils.LocalHaptics
-import com.example.coloria.utils.LocalSoundPlayer
-import com.example.coloria.utils.STREAK_STEP_PERCENT
 import com.example.coloria.utils.StreakState
 import com.example.coloria.utils.colorSimilarityPercent
 import com.example.coloria.utils.logRoundColors
@@ -48,7 +43,6 @@ private val ContentInset = ColoriaSpacing.xxl + ColoriaSpacing.lg
 private const val PreparationSeconds = 3
 private const val CountingBaseDurationMillis = 400
 private const val CountingPerPercentMillis = 5
-private const val ResultPulsePeriodMillis = 100
 
 enum class ColorMatchStage {
     Memorize,
@@ -74,8 +68,6 @@ fun ColorMatchScreen(
     var similarityPercent by remember { mutableStateOf<Int?>(null) }
     var showRecordCapsule by remember { mutableStateOf(false) }
     var roundFinished by remember { mutableStateOf(false) }
-    val soundPlayer = LocalSoundPlayer.current
-    val haptics = LocalHaptics.current
 
     fun startNewRound() {
         targetColor = randomColor()
@@ -92,29 +84,10 @@ fun ColorMatchScreen(
         roundFinished = true
 
         val percent = colorSimilarityPercent(targetColor, pickedColor)
-        val streakBeforeRound = streak.soccer
-        val recordBeforeRound = streak.record
-        val isStreakLostAtRecord =
-            percent < STREAK_STEP_PERCENT &&
-                    streakBeforeRound > 0 &&
-                    streakBeforeRound >= recordBeforeRound
 
         logRoundColors(target = targetColor, picked = pickedColor, similarityPercent = percent)
         streak.applyRound(percent)
         showRecordCapsule = streak.isRecordBeatenJustNow
-        when {
-            showRecordCapsule -> {
-                soundPlayer.playStreak()
-                haptics.record()
-            }
-
-            percent >= STREAK_STEP_PERCENT -> haptics.success()
-
-            else -> {
-                if (isStreakLostAtRecord) soundPlayer.playError()
-                haptics.error()
-            }
-        }
         streak.consumeRecordBeaten()
         similarityPercent = percent
         stage = ColorMatchStage.Result
@@ -172,7 +145,6 @@ fun ColorMatchScreen(
                 ColorMatchStage.Result -> ResultContent(
                     percent = similarityPercent ?: 0,
                     showRecordCapsule = showRecordCapsule,
-                    haptics = haptics,
                 )
             }
         }
@@ -235,7 +207,6 @@ private fun PreparationContent(onFinish: () -> Unit) {
 private fun ResultContent(
     percent: Int,
     showRecordCapsule: Boolean,
-    haptics: com.example.coloria.utils.Haptics,
 ) {
     val phrase = remember(percent) { randomResultPhrase(percent) }
     val animatedValue = remember { Animatable(0f) }
@@ -245,29 +216,15 @@ private fun ResultContent(
         displayedPercent = 0
         animatedValue.snapTo(0f)
 
-        coroutineScope {
-            launch {
-                val duration = CountingBaseDurationMillis +
-                        percent.coerceIn(0, 100) * CountingPerPercentMillis
-                val pulseCount = (duration / ResultPulsePeriodMillis).coerceAtLeast(1)
-
-                repeat(pulseCount) { index ->
-                    val progress = (index + 1f) / pulseCount
-                    haptics.resultPulse(progress)
-                    delay(ResultPulsePeriodMillis.toLong())
-                }
-            }
-
-            animatedValue.animateTo(
-                targetValue = percent.toFloat(),
-                animationSpec = tween(
-                    durationMillis = CountingBaseDurationMillis +
-                            percent.coerceIn(0, 100) * CountingPerPercentMillis,
-                    easing = FastOutSlowInEasing,
-                ),
-            ) {
-                displayedPercent = value.toInt()
-            }
+        animatedValue.animateTo(
+            targetValue = percent.toFloat(),
+            animationSpec = tween(
+                durationMillis = CountingBaseDurationMillis +
+                        percent.coerceIn(0, 100) * CountingPerPercentMillis,
+                easing = FastOutSlowInEasing,
+            ),
+        ) {
+            displayedPercent = value.toInt()
         }
 
         displayedPercent = percent

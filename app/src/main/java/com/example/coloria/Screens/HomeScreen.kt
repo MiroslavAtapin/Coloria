@@ -39,8 +39,6 @@ import com.example.coloria.ui.theme.ColoriaShadows
 import com.example.coloria.ui.theme.ColoriaSpacing
 import com.example.coloria.ui.theme.ColoriaTheme
 import com.example.coloria.ui.theme.proportionalScreenWidth
-import com.example.coloria.utils.LocalHaptics
-import com.example.coloria.utils.LocalSoundPlayer
 
 private const val CardAspectRatio = 295f / 176f
 
@@ -58,9 +56,6 @@ fun HomeScreen(
     onGameTwoClick: () -> Unit,
     onSettingsClick: () -> Unit,
 ) {
-    val haptics = LocalHaptics.current
-    val sounds = LocalSoundPlayer.current
-
     Column(
         modifier = Modifier.fillMaxSize(),
         horizontalAlignment = Alignment.CenterHorizontally,
@@ -121,11 +116,7 @@ fun HomeScreen(
             style = ColoriaTheme.typography.bodyMedium,
             color = ColoriaTheme.colors.textSecondary,
             modifier = Modifier
-                .clickable(role = Role.Button) {
-                    haptics.press()
-                    sounds.playTap()
-                    onSettingsClick()
-                }
+                .clickable(role = Role.Button, onClick = onSettingsClick)
                 .padding(horizontal = ColoriaSpacing.lg, vertical = ColoriaSpacing.lg),
         )
     }
@@ -144,8 +135,6 @@ private fun GameEntryCard(
     onClick: () -> Unit,
 ) {
     val shape = RoundedCornerShape(CardCornerRadius)
-    val haptics = LocalHaptics.current
-    val sounds = LocalSoundPlayer.current
 
     Box(
         modifier = Modifier
@@ -164,11 +153,7 @@ private fun GameEntryCard(
             .background(backgroundColor)
             .clickable(
                 role = Role.Button,
-                onClick = {
-                    haptics.press()
-                    sounds.playTap()
-                    onClick()
-                }
+                onClick = onClick,
             ),
     ) {
         Image(

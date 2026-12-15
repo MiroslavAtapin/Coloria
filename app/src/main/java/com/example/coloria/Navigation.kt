@@ -24,7 +24,6 @@ import com.example.coloria.utils.DataStoreOnboardingStorage
 import com.example.coloria.utils.DataStoreStreakStorage
 import com.example.coloria.utils.LocalAppSettings
 import com.example.coloria.utils.LocalSettingsStorage
-import com.example.coloria.utils.LocalSoundPlayer
 import com.example.coloria.utils.StreakState
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -46,7 +45,6 @@ fun AppNavigation() {
     val scope = rememberCoroutineScope()
     val settings = LocalAppSettings.current
     val settingsStorage = LocalSettingsStorage.current
-    val soundPlayer = LocalSoundPlayer.current
 
     var isWelcomeShown by remember { mutableStateOf<Boolean?>(null) }
     var currentScreen by remember { mutableStateOf(Screen.Home) }
@@ -96,16 +94,7 @@ fun AppNavigation() {
             Screen.Settings -> SettingsScreen(
                 settings = settings,
                 onHomeClick = { currentScreen = Screen.Home },
-                onSoundChange = { enabled ->
-                    soundPlayer.playToggle(enabled, isSoundSetting = true)
-                    scope.launch { settingsStorage?.setSoundEnabled(enabled) }
-                },
-                onVibrationChange = { enabled ->
-                    soundPlayer.playToggle(enabled)
-                    scope.launch { settingsStorage?.setVibrationEnabled(enabled) }
-                },
                 onTimerChange = { enabled ->
-                    soundPlayer.playToggle(enabled)
                     scope.launch { settingsStorage?.setPreparationTimerEnabled(enabled) }
                 },
             )

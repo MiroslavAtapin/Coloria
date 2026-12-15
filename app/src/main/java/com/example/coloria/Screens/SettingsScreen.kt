@@ -10,7 +10,6 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -38,7 +37,6 @@ import com.example.coloria.ui.theme.ColoriaShadows
 import com.example.coloria.ui.theme.ColoriaSpacing
 import com.example.coloria.ui.theme.ColoriaTheme
 import com.example.coloria.utils.AppSettings
-import com.example.coloria.utils.LocalHaptics
 
 private val SettingsCardRadius = 24.dp
 private val SettingIconRadius = 14.dp
@@ -47,8 +45,6 @@ private val SettingIconRadius = 14.dp
 fun SettingsScreen(
     settings: AppSettings,
     onHomeClick: () -> Unit,
-    onSoundChange: (Boolean) -> Unit,
-    onVibrationChange: (Boolean) -> Unit,
     onTimerChange: (Boolean) -> Unit,
 ) {
     BackHandler(onBack = onHomeClick)
@@ -85,24 +81,6 @@ fun SettingsScreen(
                 verticalArrangement = Arrangement.spacedBy(ColoriaSpacing.md),
             ) {
                 SettingRow(
-                    iconRes = R.drawable.ic_volume,
-                    label = stringResource(R.string.settings_sound),
-                    checked = settings.soundEnabled,
-                    onCheckedChange = onSoundChange,
-                )
-
-                SettingsDivider()
-
-                SettingRow(
-                    iconRes = R.drawable.ic_vibro,
-                    label = stringResource(R.string.settings_vibration),
-                    checked = settings.vibrationEnabled,
-                    onCheckedChange = onVibrationChange,
-                )
-
-                SettingsDivider()
-
-                SettingRow(
                     iconRes = R.drawable.ic_timer,
                     label = stringResource(R.string.settings_timer),
                     checked = settings.preparationTimerEnabled,
@@ -114,16 +92,6 @@ fun SettingsScreen(
 }
 
 @Composable
-private fun SettingsDivider() {
-    Box(
-        modifier = Modifier
-            .fillMaxWidth()
-            .height(1.dp)
-            .background(ColoriaTheme.colors.backgroundSurface),
-    )
-}
-
-@Composable
 private fun SettingRow(
     @DrawableRes iconRes: Int,
     label: String,
@@ -131,7 +99,6 @@ private fun SettingRow(
     onCheckedChange: (Boolean) -> Unit,
 ) {
     val shape = RoundedCornerShape(SettingIconRadius)
-    val haptics = LocalHaptics.current
 
     Row(
         modifier = Modifier
@@ -141,10 +108,7 @@ private fun SettingRow(
             .toggleable(
                 value = checked,
                 role = Role.Switch,
-                onValueChange = {
-                    haptics.toggle()
-                    onCheckedChange(it)
-                },
+                onValueChange = onCheckedChange,
             ),
         horizontalArrangement = Arrangement.spacedBy(ColoriaSpacing.md),
         verticalAlignment = Alignment.CenterVertically,

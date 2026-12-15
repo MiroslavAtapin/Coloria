@@ -25,8 +25,6 @@ import com.example.coloria.ui.theme.ColoriaRadii
 import com.example.coloria.ui.theme.ColoriaShadowRenderer
 import com.example.coloria.ui.theme.ColoriaShadows
 import com.example.coloria.ui.theme.ColoriaTheme
-import com.example.coloria.utils.LocalHaptics
-import com.example.coloria.utils.LocalSoundPlayer
 
 private const val GlassAlpha = 0.60f
 
@@ -38,8 +36,6 @@ fun IconButton(
     contentDescription: String? = null
 ) {
     val backgroundColor = Color.White.copy(alpha = GlassAlpha)
-    val haptics = LocalHaptics.current
-    val sounds = LocalSoundPlayer.current
 
     val iconPainter: Painter = painterResource(id = iconResId)
 
@@ -94,11 +90,7 @@ fun IconButton(
             }
             .clickable(
                 role = Role.Button,
-                onClick = {
-                    haptics.press()
-                    sounds.playTap()
-                    onClick()
-                }
+                onClick = onClick,
             ),
         contentAlignment = Alignment.Center
     ) {

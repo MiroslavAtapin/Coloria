@@ -29,8 +29,6 @@ import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
 import com.example.coloria.ui.theme.ColoriaRadii
 import com.example.coloria.ui.theme.ColoriaSpacing
-import com.example.coloria.ui.theme.proportionalScreenWidth
-import com.example.coloria.utils.LocalHaptics
 
 private val HueColors = listOf(
     Color(0xFFFF0000),
@@ -44,21 +42,6 @@ private val HueColors = listOf(
 
 private val SliderWidth = 24.dp
 private const val PickerAspectRatio = 1.5f
-private const val DragSelectionIntervalMs = 80L
-
-
-private class SelectionThrottle(private val minIntervalMs: Long) {
-
-    private var lastEmitMs = 0L
-
-
-    fun shouldEmit(): Boolean {
-        val now = android.os.SystemClock.uptimeMillis()
-        if (now - lastEmitMs < minIntervalMs) return false
-        lastEmitMs = now
-        return true
-    }
-}
 
 
 @Composable
@@ -71,131 +54,127 @@ fun ColorPicker(
     var sliderSize by remember { mutableStateOf(IntSize.Zero) }
     var sliderPosition by remember { mutableStateOf(0f) }
     var hueColor by remember { mutableStateOf(Color.Red) }
-    val haptics = LocalHaptics.current
-    val dragThrottle = remember { SelectionThrottle(DragSelectionIntervalMs) }
 
     val cornerRadius = RoundedCornerShape(ColoriaRadii.Small)
     val markerColor = Color.White
     val markerShadow = Color.Black.copy(alpha = 0.4f)
 
-    fun notifySelection(fromDrag: Boolean) {
-        if (!fromDrag || dragThrottle.shouldEmit()) {
-            haptics.selection()
-        }
-    }
-
-    fun updateColor(position: Offset, fromDrag: Boolean) {
+    fun updateColor(position: Offset) {
         if (fieldSize.width == 0 || fieldSize.height == 0) return
         onColorChange(colorAt(position, fieldSize, hueColor))
-        notifySelection(fromDrag)
     }
 
-    fun updateHue(positionY: Float, fromDrag: Boolean) {
+    fun updateHue(positionY: Float) {
         sliderPosition = positionY
         hueColor = hueAt(positionY, sliderSize)
-        updateColor(fieldPosition, fromDrag)
+        updateColor(fieldPosition)
     }
 
     BoxWithConstraints(modifier = modifier) {
-        val desiredWidth = minOf(proportionalScreenWidth(divisor = 1.4), maxWidth)
-            .coerceAtLeast(0.dp)
-        val sliderWidth = minOf(SliderWidth, desiredWidth)
-        val gapWidth = minOf(ColoriaSpacing.md, (desiredWidth - sliderWidth).coerceAtLeast(0.dp))
-        val availableWidth = (desiredWidth - sliderWidth - gapWidth).coerceAtLeast(0.dp)
-        val availableHeight = (maxHeight - ColoriaSpacing.md * 2).coerceAtLeast(0.dp)
+        val sliderWidth = SliderWidth
+        val gapWidth = ColoriaSpacing.md
+        val verticalInset = 20.dp
+        val maxFieldWidth = 360.dp
 
-        val fieldWidth = minOf(availableWidth, availableHeight * PickerAspectRatio)
+        val availableWidth = maxWidth - sliderWidth - gapWidth
+        val availableHeight = maxHeight - verticalInset * 2
+
+        val fieldWidth = minOf(
+            availableWidth,
+            availableHeight * PickerAspectRatio,
+            maxFieldWidth,
+        )
 
         val fieldHeight = fieldWidth / PickerAspectRatio
 
         Row(
             modifier = Modifier.align(Alignment.Center),
         ) {
-        Box(
-            modifier = Modifier
-                .height(fieldHeight)
-                .width(fieldWidth)
-                .clip(cornerRadius)
-                .onSizeChanged { fieldSize = it }
-                .pointerInput(hueColor) {
-                    detectTapGestures { offset ->
-                        fieldPosition = clampToField(offset, fieldSize)
-                        updateColor(fieldPosition, fromDrag = false)
+            Box(
+                modifier = Modifier
+                    .height(fieldHeight)
+                    .width(fieldWidth)
+                    .clip(cornerRadius)
+                    .onSizeChanged { fieldSize = it }
+                    .pointerInput(hueColor) {
+                        detectTapGestures { offset ->
+                            fieldPosition = clampToField(offset, fieldSize)
+                            updateColor(fieldPosition)
+                        }
                     }
+                    .pointerInput(hueColor) {
+                        detectDragGestures { change, _ ->
+                            fieldPosition = clampToField(change.position, fieldSize)
+                            updateColor(fieldPosition)
+                        }
+                    },
+            ) {
+                Canvas(modifier = Modifier.fillMaxSize()) {
+                    drawRect(Brush.horizontalGradient(listOf(Color.White, hueColor)))
+                    drawRect(Brush.verticalGradient(listOf(Color.Transparent, Color.Black)))
                 }
-                .pointerInput(hueColor) {
-                    detectDragGestures { change, _ ->
-                        fieldPosition = clampToField(change.position, fieldSize)
-                        updateColor(fieldPosition, fromDrag = true)
-                    }
-                },
-        ) {
-            Canvas(modifier = Modifier.fillMaxSize()) {
-                drawRect(Brush.horizontalGradient(listOf(Color.White, hueColor)))
-                drawRect(Brush.verticalGradient(listOf(Color.Transparent, Color.Black)))
-            }
 
-            Canvas(modifier = Modifier.fillMaxSize()) {
-                val indicatorRadius = 8.dp.toPx()
-                val outline = 2.dp.toPx()
-                val edge = indicatorRadius + outline
-                val safeCenter = Offset(
-                    x = fieldPosition.x.coerceIn(edge, (size.width - edge).coerceAtLeast(edge)),
-                    y = fieldPosition.y.coerceIn(edge, (size.height - edge).coerceAtLeast(edge)),
-                )
+                Canvas(modifier = Modifier.fillMaxSize()) {
+                    val indicatorRadius = 8.dp.toPx()
+                    val outline = 2.dp.toPx()
+                    val edge = indicatorRadius + outline
+                    val safeCenter = Offset(
+                        x = fieldPosition.x.coerceIn(edge, (size.width - edge).coerceAtLeast(edge)),
+                        y = fieldPosition.y.coerceIn(edge, (size.height - edge).coerceAtLeast(edge)),
+                    )
 
-                drawCircle(color = markerShadow, radius = indicatorRadius, center = safeCenter)
-                drawCircle(
-                    color = markerColor,
-                    radius = indicatorRadius,
-                    center = safeCenter,
-                    style = Stroke(width = outline),
-                )
-            }
-        }
-
-        Spacer(modifier = Modifier.width(gapWidth))
-
-        Box(
-            modifier = Modifier
-                .height(fieldHeight)
-                .width(sliderWidth)
-                .clip(RoundedCornerShape(12.dp))
-                .onSizeChanged { sliderSize = it }
-                .pointerInput(Unit) {
-                    detectTapGestures { offset ->
-                        updateHue(offset.y.coerceIn(0f, sliderSize.height.toFloat()), fromDrag = false)
-                    }
+                    drawCircle(color = markerShadow, radius = indicatorRadius, center = safeCenter)
+                    drawCircle(
+                        color = markerColor,
+                        radius = indicatorRadius,
+                        center = safeCenter,
+                        style = Stroke(width = outline),
+                    )
                 }
-                .pointerInput(Unit) {
-                    detectDragGestures { change, _ ->
-                        updateHue(change.position.y.coerceIn(0f, sliderSize.height.toFloat()), fromDrag = true)
+            }
+
+            Spacer(modifier = Modifier.width(ColoriaSpacing.md))
+
+            Box(
+                modifier = Modifier
+                    .height(fieldHeight)
+                    .width(SliderWidth)
+                    .clip(RoundedCornerShape(12.dp))
+                    .onSizeChanged { sliderSize = it }
+                    .pointerInput(Unit) {
+                        detectTapGestures { offset ->
+                            updateHue(offset.y.coerceIn(0f, sliderSize.height.toFloat()))
+                        }
                     }
-                },
-        ) {
-            Canvas(modifier = Modifier.fillMaxSize()) {
-                drawRect(Brush.verticalGradient(HueColors))
-            }
+                    .pointerInput(Unit) {
+                        detectDragGestures { change, _ ->
+                            updateHue(change.position.y.coerceIn(0f, sliderSize.height.toFloat()))
+                        }
+                    },
+            ) {
+                Canvas(modifier = Modifier.fillMaxSize()) {
+                    drawRect(Brush.verticalGradient(HueColors))
+                }
 
-            Canvas(modifier = Modifier.fillMaxSize()) {
-                val indicatorRadius = 8.dp.toPx()
-                val outline = 2.dp.toPx()
-                val edge = indicatorRadius + outline
-                val safeY = sliderPosition.coerceIn(edge, (size.height - edge).coerceAtLeast(edge))
+                Canvas(modifier = Modifier.fillMaxSize()) {
+                    val indicatorRadius = 8.dp.toPx()
+                    val outline = 2.dp.toPx()
+                    val edge = indicatorRadius + outline
+                    val safeY = sliderPosition.coerceIn(edge, (size.height - edge).coerceAtLeast(edge))
 
-                drawCircle(
-                    color = markerShadow,
-                    radius = indicatorRadius,
-                    center = Offset(size.width / 2f, safeY),
-                )
-                drawCircle(
-                    color = markerColor,
-                    radius = indicatorRadius,
-                    center = Offset(size.width / 2f, safeY),
-                    style = Stroke(width = outline),
-                )
+                    drawCircle(
+                        color = markerShadow,
+                        radius = indicatorRadius,
+                        center = Offset(size.width / 2f, safeY),
+                    )
+                    drawCircle(
+                        color = markerColor,
+                        radius = indicatorRadius,
+                        center = Offset(size.width / 2f, safeY),
+                        style = Stroke(width = outline),
+                    )
+                }
             }
-        }
         }
     }
 }

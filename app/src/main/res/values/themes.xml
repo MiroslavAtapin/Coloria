@@ -7,7 +7,7 @@
         Parent is a Light Material theme with no action bar; the app look itself comes from the
         Compose design system (ui/theme), this style only pins platform-level behaviour:
 
-          * windowBackground  -> the palette background (#FAF9F5), so there is no white/black
+          * windowBackground  -> the palette background (#FFFDFB), so there is no white/black
                                  flash before the first frame.
           * windowLightStatusBar / windowLightNavigationBar -> dark system-bar icons, matching
                                  a light surface, regardless of the device setting.

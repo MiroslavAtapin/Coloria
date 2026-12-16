@@ -26,16 +26,16 @@ private val ColoriaLightColorScheme = lightColorScheme(
     background = ColoriaPalette.BackgroundPrimary,
     onBackground = ColoriaPalette.TextPrimary,
 
-    surface = ColoriaPalette.BackgroundPrimary,
+    surface = ColoriaPalette.BackgroundSurface,
     onSurface = ColoriaPalette.TextPrimary,
-    surfaceVariant = ColoriaPalette.BackgroundSurface,
+    surfaceVariant = ColoriaPalette.BackgroundContainer,
     onSurfaceVariant = ColoriaPalette.TextSecondary,
 
     surfaceContainerLowest = ColoriaPalette.BackgroundPrimary,
     surfaceContainerLow = ColoriaPalette.BackgroundPrimary,
-    surfaceContainer = ColoriaPalette.BackgroundSurface,
-    surfaceContainerHigh = ColoriaPalette.BackgroundSurface,
-    surfaceContainerHighest = ColoriaPalette.BackgroundSurface,
+    surfaceContainer = ColoriaPalette.BackgroundContainer,
+    surfaceContainerHigh = ColoriaPalette.BackgroundContainer,
+    surfaceContainerHighest = ColoriaPalette.BackgroundContainer,
 
     outline = ColoriaPalette.Border,
     outlineVariant = ColoriaPalette.Border,
@@ -44,7 +44,7 @@ private val ColoriaLightColorScheme = lightColorScheme(
     onError = ColoriaPalette.OnAccent,
     scrim = Color.Black,
     inverseSurface = ColoriaPalette.TextPrimary,
-    inverseOnSurface = ColoriaPalette.BackgroundPrimary,
+    inverseOnSurface = ColoriaPalette.BackgroundSurface,
     inversePrimary = ColoriaPalette.AccentSecondary,
 )
 

@@ -8,10 +8,13 @@ import androidx.compose.ui.graphics.Color
 @Immutable
 object ColoriaPalette {
 
-    val BackgroundPrimary = Color(0xFFFAF9F5)
+    val BackgroundPrimary = Color(0xFFFFFDFB)
 
 
-    val BackgroundSurface = Color(0xFFF0EEE8)
+    val BackgroundSurface = Color(0xFFFFFFFF)
+
+
+    val BackgroundContainer = Color(0xFFF7F6F2)
 
     val AccentPrimary = Color(0xFFFF6E4A)
 
@@ -52,6 +55,7 @@ object ColoriaPalette {
 data class ColoriaColors(
     val backgroundPrimary: Color = ColoriaPalette.BackgroundPrimary,
     val backgroundSurface: Color = ColoriaPalette.BackgroundSurface,
+    val backgroundContainer: Color = ColoriaPalette.BackgroundContainer,
     val accentPrimary: Color = ColoriaPalette.AccentPrimary,
     val accentSecondary: Color = ColoriaPalette.AccentSecondary,
     val textPrimary: Color = ColoriaPalette.TextPrimary,

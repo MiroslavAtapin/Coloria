@@ -58,6 +58,14 @@ val TitleMediumStyle = TextStyle(
 )
 
 
+val TitleSmallStyle = TextStyle(
+    fontFamily = MulishFamily,
+    fontWeight = FontWeight.Medium,
+    fontSize = 14.sp,
+    lineHeight = 20.sp,
+)
+
+
 val TitleSmallSuperStyle = TextStyle(
     fontFamily = MulishFamily,
     fontWeight = FontWeight.Bold,
@@ -95,7 +103,7 @@ val ColoriaTypography = Typography(
     headlineSmall = HeadlineSmallStyle,
     titleLarge = TitleLargeStyle,
     titleMedium = TitleMediumStyle,
-    titleSmall = TitleSmallSuperStyle,
+    titleSmall = TitleSmallStyle,
     bodyLarge = BodyLargeStyle,
     bodyMedium = BodyMediumStyle,
     bodySmall = BodySmallStyle,

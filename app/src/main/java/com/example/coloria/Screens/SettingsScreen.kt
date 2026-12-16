@@ -25,7 +25,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
@@ -56,6 +55,7 @@ fun SettingsScreen(
         )
 
         val shape = RoundedCornerShape(SettingsCardRadius)
+        val cardColor = ColoriaTheme.colors.backgroundSurface
 
         Column(
             modifier = Modifier
@@ -72,11 +72,11 @@ fun SettingsScreen(
                                 size = size,
                                 cornerRadiusPx = SettingsCardRadius.toPx(),
                                 shadow = ColoriaShadows.Small,
-                                shapeColor = Color.White,
+                                shapeColor = cardColor,
                             )
                         }
                     }
-                    .background(Color.White, shape)
+                    .background(cardColor, shape)
                     .padding(ColoriaSpacing.md),
                 verticalArrangement = Arrangement.spacedBy(ColoriaSpacing.md),
             ) {
@@ -116,7 +116,7 @@ private fun SettingRow(
         Box(
             modifier = Modifier
                 .size(44.dp)
-                .background(ColoriaTheme.colors.backgroundSurface, shape),
+                .background(ColoriaTheme.colors.backgroundContainer, shape),
             contentAlignment = Alignment.Center,
         ) {
             Icon(

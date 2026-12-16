@@ -37,7 +37,7 @@ object ColoriaSpacing {
     val xxxl = 40.dp
 
 
-    val screenHorizontal = 24.dp
+    val screenHorizontal = 20.dp
 
 
     val screenVertical = 16.dp

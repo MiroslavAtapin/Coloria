@@ -8,9 +8,8 @@ import androidx.compose.ui.unit.dp
 
 object ColoriaRadii {
     val Small = 16.dp
+    val Card = 24.dp
     val Medium = 40.dp
-
-
     val Maximal = 222.dp
 }
 

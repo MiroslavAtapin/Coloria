@@ -4,7 +4,6 @@ package com.example.coloria.Components
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -16,8 +15,9 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.unit.dp
+import com.example.coloria.ui.theme.ColoriaDimensions
 import com.example.coloria.ui.theme.ColoriaRadii
+import com.example.coloria.ui.theme.ColoriaSpacing
 import com.example.coloria.ui.theme.ColoriaShadowRenderer
 import com.example.coloria.ui.theme.ColoriaShadows
 import com.example.coloria.ui.theme.ColoriaTheme
@@ -44,13 +44,13 @@ fun Button(
                 }
             }
             .background(backgroundColor, shape)
-            .height(46.dp)
+            .height(ColoriaDimensions.controlSize)
             .clip(shape)
             .clickable(
                 role = Role.Button,
                 onClick = onClick,
             )
-            .padding(PaddingValues(horizontal = 56.dp)),
+            .padding(horizontal = ColoriaSpacing.buttonContentHorizontal),
         contentAlignment = Alignment.Center,
     ) {
         Text(

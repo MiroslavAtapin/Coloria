@@ -15,14 +15,11 @@ import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.unit.dp
+import com.example.coloria.ui.theme.ColoriaDimensions
 import com.example.coloria.ui.theme.ColoriaRadii
 import com.example.coloria.ui.theme.ColoriaShadowRenderer
 import com.example.coloria.ui.theme.ColoriaShadows
 import com.example.coloria.ui.theme.ColoriaTheme
-
-private val ButtonSize = 46.dp
-private val IconSize = 24.dp
 
 @Composable
 fun IconButton(
@@ -47,7 +44,7 @@ fun IconButton(
                     )
                 }
             }
-            .size(ButtonSize)
+            .size(ColoriaDimensions.controlSize)
             .clip(CircleShape)
             .background(backgroundColor)
             .clickable(
@@ -60,7 +57,7 @@ fun IconButton(
             painter = iconPainter,
             contentDescription = contentDescription,
             tint = ColoriaTheme.colors.textPrimary,
-            modifier = Modifier.size(IconSize)
+            modifier = Modifier.size(ColoriaDimensions.iconMedium)
         )
     }
 }

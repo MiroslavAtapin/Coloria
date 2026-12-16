@@ -8,39 +8,25 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import kotlin.math.floor
 
-
 object ColoriaSpacing {
-    val none = 0.dp
-
-
-    val xxs = 2.dp
-
-
     val xs = 4.dp
-
-
     val sm = 8.dp
-
-
     val md = 12.dp
-
-
     val lg = 16.dp
-
-
     val xl = 24.dp
-
-
     val xxl = 32.dp
-
-
-    val xxxl = 40.dp
-
-
     val screenHorizontal = 20.dp
+    val appBarTitleInset = 54.dp
+    val scoreCapsuleHorizontal = 14.dp
+    val buttonContentHorizontal = 56.dp
+    val homeTitleToCards = 80.dp
+}
 
-
-    val screenVertical = 16.dp
+object ColoriaDimensions {
+    val controlSize = 46.dp
+    val minTouchTarget = 48.dp
+    val iconSmall = 16.dp
+    val iconMedium = 24.dp
 }
 
 @Composable

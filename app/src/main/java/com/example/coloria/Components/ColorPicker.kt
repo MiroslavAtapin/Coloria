@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -25,6 +26,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
 import com.example.coloria.ui.theme.ColoriaRadii
@@ -41,13 +43,22 @@ private val HueColors = listOf(
 )
 
 private val SliderWidth = 24.dp
-private const val PickerAspectRatio = 1.5f
+private val SliderCornerRadius = 12.dp
+private val GapWidth = ColoriaSpacing.md
+private val VerticalInset = ColoriaSpacing.sm
+private val MaxPickerWidth = 320.dp
+private val MaxFieldHeight = 200.dp
+private val MarkerRadius = 8.dp
+private val MarkerOutline = 2.dp
 
+private const val FieldAspectRatio = 1.4f
+private const val AvailableSpaceScale = 1.2f
 
 @Composable
 fun ColorPicker(
     onColorChange: (Color) -> Unit,
     modifier: Modifier = Modifier,
+    onWidthChange: (Dp) -> Unit = {},
 ) {
     var fieldSize by remember { mutableStateOf(IntSize.Zero) }
     var fieldPosition by remember { mutableStateOf(Offset.Zero) }
@@ -71,21 +82,19 @@ fun ColorPicker(
     }
 
     BoxWithConstraints(modifier = modifier) {
-        val sliderWidth = SliderWidth
-        val gapWidth = ColoriaSpacing.md
-        val verticalInset = 20.dp
-        val maxFieldWidth = 360.dp
-
-        val availableWidth = maxWidth - sliderWidth - gapWidth
-        val availableHeight = maxHeight - verticalInset * 2
+        val availableWidth = (maxWidth - SliderWidth - GapWidth).coerceAtLeast(0.dp)
+        val availableHeight = (maxHeight - VerticalInset * 2).coerceAtLeast(0.dp)
 
         val fieldWidth = minOf(
-            availableWidth,
-            availableHeight * PickerAspectRatio,
-            maxFieldWidth,
+            availableWidth / AvailableSpaceScale,
+            (MaxPickerWidth - GapWidth - SliderWidth) / AvailableSpaceScale,
+            MaxFieldHeight * FieldAspectRatio,
+            (availableHeight / AvailableSpaceScale) * FieldAspectRatio,
         )
+        val fieldHeight = fieldWidth / FieldAspectRatio
+        val totalWidth = fieldWidth + GapWidth + SliderWidth
 
-        val fieldHeight = fieldWidth / PickerAspectRatio
+        LaunchedEffect(totalWidth) { onWidthChange(totalWidth) }
 
         Row(
             modifier = Modifier.align(Alignment.Center),
@@ -115,8 +124,8 @@ fun ColorPicker(
                 }
 
                 Canvas(modifier = Modifier.fillMaxSize()) {
-                    val indicatorRadius = 8.dp.toPx()
-                    val outline = 2.dp.toPx()
+                    val indicatorRadius = MarkerRadius.toPx()
+                    val outline = MarkerOutline.toPx()
                     val edge = indicatorRadius + outline
                     val safeCenter = Offset(
                         x = fieldPosition.x.coerceIn(edge, (size.width - edge).coerceAtLeast(edge)),
@@ -133,13 +142,13 @@ fun ColorPicker(
                 }
             }
 
-            Spacer(modifier = Modifier.width(ColoriaSpacing.md))
+            Spacer(modifier = Modifier.width(GapWidth))
 
             Box(
                 modifier = Modifier
                     .height(fieldHeight)
                     .width(SliderWidth)
-                    .clip(RoundedCornerShape(12.dp))
+                    .clip(RoundedCornerShape(SliderCornerRadius))
                     .onSizeChanged { sliderSize = it }
                     .pointerInput(Unit) {
                         detectTapGestures { offset ->
@@ -157,8 +166,8 @@ fun ColorPicker(
                 }
 
                 Canvas(modifier = Modifier.fillMaxSize()) {
-                    val indicatorRadius = 8.dp.toPx()
-                    val outline = 2.dp.toPx()
+                    val indicatorRadius = MarkerRadius.toPx()
+                    val outline = MarkerOutline.toPx()
                     val edge = indicatorRadius + outline
                     val safeY = sliderPosition.coerceIn(edge, (size.height - edge).coerceAtLeast(edge))
 

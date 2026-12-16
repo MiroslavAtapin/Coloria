@@ -34,6 +34,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.example.coloria.R
+import com.example.coloria.ui.theme.ColoriaRadii
 import com.example.coloria.ui.theme.ColoriaShadowRenderer
 import com.example.coloria.ui.theme.ColoriaShadows
 import com.example.coloria.ui.theme.ColoriaSpacing
@@ -42,13 +43,9 @@ import com.example.coloria.ui.theme.proportionalScreenWidth
 
 private const val CardAspectRatio = 295f / 176f
 
-private val CardCornerRadius = 24.dp
-
+private val CardCornerRadius = ColoriaRadii.Card
 private val CardGap = ColoriaSpacing.lg
-
 private const val TextBlockWidthFraction = 0.53f
-
-private val TitleToCardsGap = 80.dp
 
 @Composable
 fun HomeScreen(
@@ -81,7 +78,7 @@ fun HomeScreen(
                     color = ColoriaTheme.colors.textPrimary,
                 )
 
-                Spacer(modifier = Modifier.height(TitleToCardsGap))
+                Spacer(modifier = Modifier.height(ColoriaSpacing.homeTitleToCards))
 
                 GameEntryCard(
                     width = cardWidth,

@@ -14,14 +14,13 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.res.painterResource
-import androidx.compose.ui.unit.dp
 import com.example.coloria.R
+import com.example.coloria.ui.theme.ColoriaDimensions
 import com.example.coloria.ui.theme.ColoriaRadii
 import com.example.coloria.ui.theme.ColoriaShadowRenderer
 import com.example.coloria.ui.theme.ColoriaShadows
 import com.example.coloria.ui.theme.ColoriaSpacing
 import com.example.coloria.ui.theme.ColoriaTheme
-
 
 @Composable
 fun RecordCapsule(
@@ -56,7 +55,7 @@ fun RecordCapsule(
             painter = painterResource(id = R.drawable.ic_cup),
             contentDescription = null,
             tint = ColoriaTheme.colors.stateGood,
-            modifier = Modifier.size(16.dp),
+            modifier = Modifier.size(ColoriaDimensions.iconSmall),
         )
 
         Text(

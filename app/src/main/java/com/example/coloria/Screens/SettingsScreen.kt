@@ -31,13 +31,14 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import com.example.coloria.Components.AppBar
 import com.example.coloria.R
+import com.example.coloria.ui.theme.ColoriaDimensions
+import com.example.coloria.ui.theme.ColoriaRadii
 import com.example.coloria.ui.theme.ColoriaShadowRenderer
 import com.example.coloria.ui.theme.ColoriaShadows
 import com.example.coloria.ui.theme.ColoriaSpacing
 import com.example.coloria.ui.theme.ColoriaTheme
 import com.example.coloria.utils.AppSettings
 
-private val SettingsCardRadius = 24.dp
 private val SettingIconRadius = 14.dp
 
 @Composable
@@ -54,7 +55,7 @@ fun SettingsScreen(
             onLeftIconClick = onHomeClick,
         )
 
-        val shape = RoundedCornerShape(SettingsCardRadius)
+        val shape = RoundedCornerShape(ColoriaRadii.Card)
         val cardColor = ColoriaTheme.colors.backgroundSurface
 
         Column(
@@ -70,7 +71,7 @@ fun SettingsScreen(
                         ColoriaShadowRenderer.run {
                             drawShadow(
                                 size = size,
-                                cornerRadiusPx = SettingsCardRadius.toPx(),
+                                cornerRadiusPx = ColoriaRadii.Card.toPx(),
                                 shadow = ColoriaShadows.Small,
                                 shapeColor = cardColor,
                             )
@@ -103,7 +104,7 @@ private fun SettingRow(
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .heightIn(min = 48.dp)
+            .heightIn(min = ColoriaDimensions.minTouchTarget)
             .clip(shape)
             .toggleable(
                 value = checked,
@@ -123,7 +124,7 @@ private fun SettingRow(
                 painter = painterResource(iconRes),
                 contentDescription = null,
                 tint = ColoriaTheme.colors.textPrimary,
-                modifier = Modifier.size(24.dp),
+                modifier = Modifier.size(ColoriaDimensions.iconMedium),
             )
         }
 

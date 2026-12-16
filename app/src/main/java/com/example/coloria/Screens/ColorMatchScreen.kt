@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.tween
@@ -24,6 +25,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.Dp
 import com.example.coloria.Components.AppBar
 import com.example.coloria.Components.Button
 import com.example.coloria.Components.ColorPicker
@@ -37,8 +39,6 @@ import com.example.coloria.utils.StreakState
 import com.example.coloria.utils.colorSimilarityPercent
 import com.example.coloria.utils.logRoundColors
 import com.example.coloria.utils.randomResultPhrase
-
-private val ContentInset = ColoriaSpacing.xxl + ColoriaSpacing.lg
 
 private const val PreparationSeconds = 3
 private const val CountingBaseDurationMillis = 400
@@ -68,6 +68,7 @@ fun ColorMatchScreen(
     var similarityPercent by remember { mutableStateOf<Int?>(null) }
     var showRecordCapsule by remember { mutableStateOf(false) }
     var roundFinished by remember { mutableStateOf(false) }
+    var pickerWidth by remember { mutableStateOf<Dp?>(null) }
 
     fun startNewRound() {
         targetColor = randomColor()
@@ -137,9 +138,8 @@ fun ColorMatchScreen(
 
                 ColorMatchStage.Pick -> ColorPicker(
                     onColorChange = { pickedColor = it },
-                    modifier = Modifier
-                        .fillMaxSize()
-                        .padding(horizontal = ContentInset),
+                    modifier = Modifier.fillMaxSize(),
+                    onWidthChange = { pickerWidth = it },
                 )
 
                 ColorMatchStage.Result -> ResultContent(
@@ -160,10 +160,12 @@ fun ColorMatchScreen(
                     }
                 },
                 modifier = Modifier
-                    .fillMaxWidth()
+                    .then(
+                        pickerWidth
+                            ?.let { Modifier.width(it) }
+                            ?: Modifier.fillMaxWidth(),
+                    )
                     .padding(
-                        start = ContentInset,
-                        end = ContentInset,
                         top = ColoriaSpacing.sm,
                         bottom = ColoriaSpacing.lg,
                     ),

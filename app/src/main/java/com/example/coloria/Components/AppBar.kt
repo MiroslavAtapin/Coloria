@@ -17,18 +17,16 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.unit.dp
 import com.example.coloria.R
+import com.example.coloria.ui.theme.ColoriaDimensions
 import com.example.coloria.ui.theme.ColoriaRadii
 import com.example.coloria.ui.theme.ColoriaShadowRenderer
 import com.example.coloria.ui.theme.ColoriaShadows
 import com.example.coloria.ui.theme.ColoriaSpacing
 import com.example.coloria.ui.theme.ColoriaTheme
 
-private val CapsuleHorizontalPadding = 14.dp
-private val CapsuleVerticalPadding = 8.dp
-private val CupIconSize = 16.dp
-
+private val CapsuleVerticalPadding = ColoriaSpacing.sm
+private val CupIconSize = ColoriaDimensions.iconSmall
 
 @Composable
 fun AppBar(
@@ -45,7 +43,7 @@ fun AppBar(
         Box(
             modifier = modifier
                 .fillMaxWidth()
-                .padding(top = 8.dp),
+                .padding(top = ColoriaSpacing.sm),
         ) {
             IconButton(
                 iconResId = R.drawable.ic_home,
@@ -61,7 +59,7 @@ fun AppBar(
                 overflow = TextOverflow.Ellipsis,
                 modifier = Modifier
                     .align(Alignment.Center)
-                    .padding(horizontal = 54.dp),
+                    .padding(horizontal = ColoriaSpacing.appBarTitleInset),
             )
         }
         return
@@ -70,7 +68,7 @@ fun AppBar(
     Row(
         modifier = modifier
             .fillMaxWidth()
-            .padding(top = 8.dp),
+            .padding(top = ColoriaSpacing.sm),
         horizontalArrangement = Arrangement.SpaceBetween,
         verticalAlignment = Alignment.CenterVertically,
     ) {
@@ -132,7 +130,7 @@ private fun ScoreCapsule(
             .background(background, shape)
             .clip(shape)
             .padding(
-                horizontal = CapsuleHorizontalPadding,
+                horizontal = ColoriaSpacing.scoreCapsuleHorizontal,
                 vertical = CapsuleVerticalPadding,
             ),
         horizontalArrangement = Arrangement.spacedBy(ColoriaSpacing.xs),

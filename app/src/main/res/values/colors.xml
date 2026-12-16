@@ -1,10 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!--
-        XML mirror of the Compose palette (app/src/main/java/com/example/coloria/ui/theme/Color.kt).
-        Keep both in sync: Compose is the source of truth for the UI, these entries exist only for
-        things the platform needs before/outside Compose (window background, system bars, launcher).
-    -->
     <color name="color_background_primary">#FFFFFDFB</color>
     <color name="color_background_surface">#FFFFFFFF</color>
     <color name="color_background_container">#FFF7F6F2</color>

@@ -7,7 +7,6 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -16,17 +15,15 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import com.example.coloria.R
 import com.example.coloria.ui.theme.ColoriaDimensions
-import com.example.coloria.ui.theme.ColoriaRadii
+import com.example.coloria.ui.theme.ColoriaShapes
 import com.example.coloria.ui.theme.ColoriaShadowRenderer
 import com.example.coloria.ui.theme.ColoriaShadows
 import com.example.coloria.ui.theme.ColoriaSpacing
 import com.example.coloria.ui.theme.ColoriaTheme
-
-private val CapsuleVerticalPadding = ColoriaSpacing.sm
-private val CupIconSize = ColoriaDimensions.iconSmall
 
 @Composable
 fun AppBar(
@@ -43,13 +40,13 @@ fun AppBar(
         Box(
             modifier = modifier
                 .fillMaxWidth()
-                .padding(top = ColoriaSpacing.sm),
+                .padding(top = ColoriaSpacing.appBarTop),
         ) {
             IconButton(
                 iconResId = R.drawable.ic_home,
                 onClick = onLeftIconClick,
                 modifier = Modifier.align(Alignment.CenterStart),
-                contentDescription = "Главная",
+                contentDescription = stringResource(R.string.nav_home),
             )
             Text(
                 text = title,
@@ -68,14 +65,14 @@ fun AppBar(
     Row(
         modifier = modifier
             .fillMaxWidth()
-            .padding(top = ColoriaSpacing.sm),
+            .padding(top = ColoriaSpacing.appBarTop),
         horizontalArrangement = Arrangement.SpaceBetween,
         verticalAlignment = Alignment.CenterVertically,
     ) {
         IconButton(
             iconResId = R.drawable.ic_home,
             onClick = onLeftIconClick,
-            contentDescription = "Главная",
+            contentDescription = stringResource(R.string.nav_home),
         )
 
         ScoreCapsule(
@@ -88,7 +85,7 @@ fun AppBar(
         IconButton(
             iconResId = R.drawable.ic_setting,
             onClick = onRightIconClick,
-            contentDescription = "Настройки",
+            contentDescription = stringResource(R.string.settings_title),
         )
     }
 }
@@ -100,7 +97,7 @@ private fun ScoreCapsule(
     isRecordBeaten: Boolean,
     isRecordVisible: Boolean,
 ) {
-    val shape = RoundedCornerShape(ColoriaRadii.Maximal)
+    val shape = ColoriaShapes.Pill
     val background = ColoriaTheme.colors.backgroundSurface
     val isNewRecord = isRecordBeaten && isRecordVisible
     val contentColor = if (isNewRecord) {
@@ -110,7 +107,7 @@ private fun ScoreCapsule(
     }
 
     val value = when {
-        isNewRecord -> record.toString()
+        isRecordBeaten -> soccer.toString()
         isRecordVisible -> "$soccer/$record"
         else -> soccer.toString()
     }
@@ -121,9 +118,8 @@ private fun ScoreCapsule(
                 ColoriaShadowRenderer.run {
                     drawShadow(
                         size = size,
-                        cornerRadiusPx = ColoriaRadii.Maximal.toPx(),
+                        cornerRadiusPx = size.height / 2f,
                         shadow = ColoriaShadows.ExtraSmall,
-                        shapeColor = background,
                     )
                 }
             }
@@ -131,7 +127,7 @@ private fun ScoreCapsule(
             .clip(shape)
             .padding(
                 horizontal = ColoriaSpacing.scoreCapsuleHorizontal,
-                vertical = CapsuleVerticalPadding,
+                vertical = ColoriaSpacing.scoreCapsuleVertical,
             ),
         horizontalArrangement = Arrangement.spacedBy(ColoriaSpacing.xs),
         verticalAlignment = Alignment.CenterVertically,
@@ -146,7 +142,7 @@ private fun ScoreCapsule(
             painter = painterResource(id = R.drawable.ic_cup),
             contentDescription = null,
             tint = contentColor,
-            modifier = Modifier.size(CupIconSize),
+            modifier = Modifier.size(ColoriaDimensions.iconSmall),
         )
     }
 }

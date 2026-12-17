@@ -37,7 +37,7 @@ class StreakState(
 
 
     val isRecordBeaten: Boolean
-        get() = soccer > 0 && soccer >= record
+        get() = soccer > streakStartRecord
 
     init {
         scope.launch {

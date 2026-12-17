@@ -1,10 +1,10 @@
 package com.example.coloria.Screens
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -23,32 +24,34 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
-import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.Dp
 import com.example.coloria.Components.AppBar
 import com.example.coloria.Components.Button
 import com.example.coloria.Components.RecordCapsule
+import com.example.coloria.R
+import com.example.coloria.ui.theme.ColoriaDimensions
 import com.example.coloria.ui.theme.ColoriaRadii
 import com.example.coloria.ui.theme.ColoriaShadowRenderer
 import com.example.coloria.ui.theme.ColoriaShadows
 import com.example.coloria.ui.theme.ColoriaShapes
 import com.example.coloria.ui.theme.ColoriaSpacing
 import com.example.coloria.ui.theme.ColoriaTheme
+import com.example.coloria.ui.theme.contentColor
 import com.example.coloria.utils.StreakState
 import com.example.coloria.utils.colorSimilarityPercent
 import kotlin.math.abs
 import kotlin.random.Random
 
-private val TileSize = 72.dp
-private val TileGap = 10.dp
 private const val GridSize = 3
-private val GridWidth = TileSize * GridSize + TileGap * (GridSize - 1)
-private val ResultBorderWidth = 4.dp
 private const val WIN_PERCENT = 100
 private const val LOSE_PERCENT = 0
-private const val ColorSampleSteps = 96
+private const val MaxChannelShift = 255
+private const val CoarseChannelShift = 8
 
 enum class ColorSpotStage {
     Playing,
@@ -113,67 +116,79 @@ fun ColorSpotScreen(
             onLeftIconClick = onHomeClick,
         )
 
-        Column(
+        BoxWithConstraints(
             modifier = Modifier
                 .fillMaxWidth()
                 .weight(1f)
                 .padding(top = ColoriaSpacing.lg),
-            horizontalAlignment = Alignment.CenterHorizontally,
         ) {
+            val tileGap = ColoriaSpacing.spotTileGap
+            val tileSize = minOf(
+                ColoriaDimensions.spotTile,
+                (maxWidth - tileGap * (GridSize - 1)) / GridSize,
+            )
+            val gridWidth = tileSize * GridSize + tileGap * (GridSize - 1)
             val isLost = stage == ColorSpotStage.Lost
 
-            Box(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .weight(1f),
-                contentAlignment = Alignment.Center,
+            Column(
+                modifier = Modifier.fillMaxSize(),
+                horizontalAlignment = Alignment.CenterHorizontally,
             ) {
-                Column(
-                    horizontalAlignment = Alignment.CenterHorizontally,
-                    verticalArrangement = Arrangement.spacedBy(ColoriaSpacing.sm),
+                Box(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .weight(1f),
+                    contentAlignment = Alignment.Center,
                 ) {
-                    if (isLost) {
-                        Text(
-                            text = "Игра окончена",
-                            style = ColoriaTheme.typography.titleLarge,
-                            color = ColoriaTheme.colors.textPrimary,
-                            textAlign = TextAlign.Center,
-                        )
-                        Text(
-                            text = "Попробуешь снова?",
-                            style = ColoriaTheme.typography.bodyMedium,
-                            color = ColoriaTheme.colors.textSecondary,
-                            textAlign = TextAlign.Center,
-                        )
-                    }
+                    Column(
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                        verticalArrangement = Arrangement.spacedBy(ColoriaSpacing.sm),
+                    ) {
+                        if (isLost) {
+                            Text(
+                                text = stringResource(R.string.color_spot_game_over),
+                                style = ColoriaTheme.typography.titleLarge,
+                                color = ColoriaTheme.colors.textPrimary,
+                                textAlign = TextAlign.Center,
+                            )
+                            Text(
+                                text = stringResource(R.string.color_spot_try_again),
+                                style = ColoriaTheme.typography.bodyMedium,
+                                color = ColoriaTheme.colors.textSecondary,
+                                textAlign = TextAlign.Center,
+                            )
+                        }
 
-                    if (showRecordCapsule) {
-                        RecordCapsule()
+                        if (showRecordCapsule) {
+                            RecordCapsule(text = stringResource(R.string.record_new))
+                        }
                     }
                 }
-            }
 
-            ColorSpotGrid(
-                baseColor = baseColor,
-                spotColor = spotColor,
-                spotIndex = spotIndex,
-                pickedIndex = pickedIndex,
-                isRevealed = isLost,
-                onTileClick = ::onTileClick,
-            )
+                ColorSpotGrid(
+                    baseColor = baseColor,
+                    spotColor = spotColor,
+                    spotIndex = spotIndex,
+                    pickedIndex = pickedIndex,
+                    tileSize = tileSize,
+                    tileGap = tileGap,
+                    isRevealed = isLost,
+                    onTileClick = ::onTileClick,
+                )
 
-            Box(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .weight(1f),
-                contentAlignment = Alignment.Center,
-            ) {
-                if (isLost) {
-                    Button(
-                        text = "Ещё раз",
-                        onClick = ::restartGame,
-                        modifier = Modifier.width(GridWidth),
-                    )
+                Box(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .weight(1f),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    if (isLost) {
+                        Button(
+                            text = stringResource(R.string.action_retry),
+                            onClick = ::restartGame,
+                            modifier = Modifier.width(gridWidth),
+                        )
+                    }
                 }
             }
         }
@@ -185,28 +200,31 @@ private fun ColorSpotGrid(
     spotColor: Color,
     spotIndex: Int,
     pickedIndex: Int?,
+    tileSize: Dp,
+    tileGap: Dp,
     isRevealed: Boolean,
     onTileClick: (Int) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     Column(
         modifier = modifier,
-        verticalArrangement = Arrangement.spacedBy(TileGap),
+        verticalArrangement = Arrangement.spacedBy(tileGap),
     ) {
         repeat(GridSize) { row ->
-            Row(horizontalArrangement = Arrangement.spacedBy(TileGap)) {
+            Row(horizontalArrangement = Arrangement.spacedBy(tileGap)) {
                 repeat(GridSize) { column ->
                     val index = row * GridSize + column
 
-                    val borderColor = when {
-                        isRevealed && index == spotIndex -> ColoriaTheme.colors.stateGood
-                        isRevealed && index == pickedIndex -> ColoriaTheme.colors.stateBad
+                    val markIconRes = when {
+                        isRevealed && index == spotIndex -> R.drawable.ic_check
+                        isRevealed && index == pickedIndex -> R.drawable.ic_x
                         else -> null
                     }
 
                     ColorSpotTile(
                         color = if (index == spotIndex) spotColor else baseColor,
-                        borderColor = borderColor,
+                        markIconRes = markIconRes,
+                        tileSize = tileSize,
                         isClickable = !isRevealed,
                         onClick = { onTileClick(index) },
                     )
@@ -219,35 +237,38 @@ private fun ColorSpotGrid(
 @Composable
 private fun ColorSpotTile(
     color: Color,
-    borderColor: Color?,
+    markIconRes: Int?,
+    tileSize: Dp,
     isClickable: Boolean,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     Box(
         modifier = modifier
-            .size(TileSize)
+            .size(tileSize)
             .drawBehind {
                 ColoriaShadowRenderer.run {
                     drawShadow(
                         size = size,
                         cornerRadiusPx = ColoriaRadii.Small.toPx(),
                         shadow = ColoriaShadows.Small,
-                        shapeColor = color,
                     )
                 }
             }
             .background(color, ColoriaShapes.Small)
             .clip(ColoriaShapes.Small)
-            .then(
-                if (borderColor != null) {
-                    Modifier.border(ResultBorderWidth, borderColor, ColoriaShapes.Small)
-                } else {
-                    Modifier
-                },
-            )
             .clickable(enabled = isClickable, role = Role.Button, onClick = onClick),
-    )
+        contentAlignment = Alignment.Center,
+    ) {
+        if (markIconRes != null) {
+            Icon(
+                painter = painterResource(markIconRes),
+                contentDescription = null,
+                tint = color.contentColor(),
+                modifier = Modifier.size(ColoriaDimensions.iconMedium),
+            )
+        }
+    }
 }
 
 private fun randomSpotIndex(): Int = (0 until GridSize * GridSize).random()
@@ -270,32 +291,47 @@ private fun randomBaseColor(): Color {
     return Color.hsv(hue, saturation, value)
 }
 
-private fun spotColorFor(base: Color, targetSimilarity: Int): Color {
-    var best = base
+internal fun spotColorFor(base: Color, targetSimilarity: Int): Color {
+    var bestChannel = 0
+    var bestShift = 0
     var bestGap = Int.MAX_VALUE
 
     for (channel in 0..2) {
-        for (direction in 0..1) {
-            val sign = if (direction == 0) 1f else -1f
-
-            for (step in 1..ColorSampleSteps) {
-                val delta = sign * step * 255f / ColorSampleSteps
-                val candidate = shiftedChannelColor(base, channel, delta)
-                val gap = abs(colorSimilarityPercent(base, candidate) - targetSimilarity)
-
+        for (sign in ShiftDirections) {
+            var shift = 0
+            while (shift <= MaxChannelShift) {
+                val gap = similarityGap(base, channel, sign * shift, targetSimilarity)
                 if (gap < bestGap) {
                     bestGap = gap
-                    best = candidate
+                    bestChannel = channel
+                    bestShift = sign * shift
                 }
+                shift += CoarseChannelShift
             }
         }
     }
 
-    return best
+    val from = (bestShift - CoarseChannelShift).coerceAtLeast(-MaxChannelShift)
+    val to = (bestShift + CoarseChannelShift).coerceAtMost(MaxChannelShift)
+
+    for (shift in from..to) {
+        val gap = similarityGap(base, bestChannel, shift, targetSimilarity)
+        if (gap < bestGap) {
+            bestGap = gap
+            bestShift = shift
+        }
+    }
+
+    return shiftedChannelColor(base, bestChannel, bestShift)
 }
 
-private fun shiftedChannelColor(base: Color, channel: Int, offset: Float): Color {
-    val delta = offset / 255f
+private val ShiftDirections = intArrayOf(1, -1)
+
+private fun similarityGap(base: Color, channel: Int, shift: Int, target: Int): Int =
+    abs(colorSimilarityPercent(base, shiftedChannelColor(base, channel, shift)) - target)
+
+private fun shiftedChannelColor(base: Color, channel: Int, shift: Int): Color {
+    val delta = shift / 255f
 
     return when (channel) {
         0 -> base.copy(red = (base.red + delta).coerceIn(0f, 1f))

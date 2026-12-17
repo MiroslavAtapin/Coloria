@@ -9,8 +9,7 @@ import androidx.compose.ui.unit.dp
 object ColoriaRadii {
     val Small = 16.dp
     val Card = 24.dp
-    val Medium = 40.dp
-    val Maximal = 222.dp
+    val Field = 48.dp
 }
 
 object ColoriaShapes {
@@ -18,7 +17,10 @@ object ColoriaShapes {
     val Small = RoundedCornerShape(ColoriaRadii.Small)
 
 
-    val Medium = RoundedCornerShape(ColoriaRadii.Medium)
+    val Card = RoundedCornerShape(ColoriaRadii.Card)
+
+
+    val Field = RoundedCornerShape(ColoriaRadii.Field)
 
 
     val Circle = CircleShape
@@ -32,6 +34,6 @@ val ColoriaMaterialShapes = Shapes(
     extraSmall = ColoriaShapes.Small,
     small = ColoriaShapes.Small,
     medium = ColoriaShapes.Small,
-    large = ColoriaShapes.Medium,
-    extraLarge = ColoriaShapes.Medium,
+    large = ColoriaShapes.Card,
+    extraLarge = ColoriaShapes.Card,
 )

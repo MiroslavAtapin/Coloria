@@ -34,11 +34,13 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.example.coloria.R
+import com.example.coloria.ui.theme.ColoriaPalette
 import com.example.coloria.ui.theme.ColoriaRadii
 import com.example.coloria.ui.theme.ColoriaShadowRenderer
 import com.example.coloria.ui.theme.ColoriaShadows
 import com.example.coloria.ui.theme.ColoriaSpacing
 import com.example.coloria.ui.theme.ColoriaTheme
+import com.example.coloria.ui.theme.contentColor
 import com.example.coloria.ui.theme.proportionalScreenWidth
 
 private const val CardAspectRatio = 295f / 176f
@@ -68,7 +70,7 @@ fun HomeScreen(
                     .fillMaxWidth()
                     .verticalScroll(rememberScrollState())
                     .heightIn(min = maxHeight)
-                    .padding(vertical = ColoriaSpacing.md),
+                    .padding(top = ColoriaSpacing.homeTop, bottom = ColoriaSpacing.md),
                 horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.Center,
             ) {
@@ -84,11 +86,11 @@ fun HomeScreen(
                     width = cardWidth,
                     minHeight = cardHeight,
                     backgroundRes = R.drawable.back_card_1,
-                    backgroundColor = Color(0xFF464DEB),
-                    textColor = Color.White,
-                    label = "01 / ПАМЯТЬ",
-                    title = "Подбери цвет",
-                    description = "Запомни. Повтори. Попади в тон.",
+                    backgroundColor = ColoriaPalette.GameMemory,
+                    textColor = ColoriaPalette.GameMemory.contentColor(),
+                    label = stringResource(R.string.home_game_memory_label),
+                    title = stringResource(R.string.home_game_memory_title),
+                    description = stringResource(R.string.home_game_memory_description),
                     onClick = onGameOneClick,
                 )
 
@@ -98,11 +100,11 @@ fun HomeScreen(
                     width = cardWidth,
                     minHeight = cardHeight,
                     backgroundRes = R.drawable.back_card_2,
-                    backgroundColor = Color(0xFFDCEC92),
-                    textColor = ColoriaTheme.colors.textPrimary,
-                    label = "02 / ВНИМАНИЕ",
-                    title = "Найди отличие",
-                    description = "Один оттенок не такой, как все.",
+                    backgroundColor = ColoriaPalette.GameAttention,
+                    textColor = ColoriaPalette.GameAttention.contentColor(),
+                    label = stringResource(R.string.home_game_attention_label),
+                    title = stringResource(R.string.home_game_attention_title),
+                    description = stringResource(R.string.home_game_attention_description),
                     onClick = onGameTwoClick,
                 )
             }
@@ -142,7 +144,6 @@ private fun GameEntryCard(
                         size = size,
                         cornerRadiusPx = CardCornerRadius.toPx(),
                         shadow = ColoriaShadows.Small,
-                        shapeColor = backgroundColor,
                     )
                 }
             }

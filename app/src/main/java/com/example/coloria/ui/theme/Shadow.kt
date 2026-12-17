@@ -28,6 +28,8 @@ data class ColoriaShadow(
     val layers: List<ColoriaShadowLayer>,
 ) {
     val isVisible: Boolean get() = layers.isNotEmpty()
+
+    internal val sortedLayers: List<ColoriaShadowLayer> = layers.sortedByDescending { it.blur.value }
 }
 
 
@@ -78,7 +80,6 @@ internal object ColoriaShadowRenderer {
         size: Size,
         cornerRadiusPx: Float,
         shadow: ColoriaShadow,
-        shapeColor: Color,
     ) {
         if (!shadow.isVisible || size.minDimension <= 0f) return
 
@@ -96,11 +97,12 @@ internal object ColoriaShadowRenderer {
             )
         }.asAndroidPath()
 
-        shadow.layers.sortedByDescending { it.blur.value }.forEach { layer ->
+        val minBlurPx = MIN_BLUR_DP.dp.toPx()
+        val native = Paint().asFrameworkPaint().apply { isAntiAlias = true }
+
+        shadow.sortedLayers.forEach { layer ->
             val blurPx = layer.blur.toPx()
             val spreadPx = layer.spread.toPx()
-            val minBlurPx = MIN_BLUR_DP.dp.toPx()
-            val native = Paint().asFrameworkPaint().apply { isAntiAlias = true }
 
             if (spreadPx < 0f) {
                 native.color = layer.color.toArgb()

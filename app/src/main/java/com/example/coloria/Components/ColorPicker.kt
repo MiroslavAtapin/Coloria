@@ -10,12 +10,12 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.Alignment
@@ -29,7 +29,7 @@ import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
-import com.example.coloria.ui.theme.ColoriaRadii
+import com.example.coloria.ui.theme.ColoriaShapes
 import com.example.coloria.ui.theme.ColoriaSpacing
 
 private val HueColors = listOf(
@@ -43,7 +43,6 @@ private val HueColors = listOf(
 )
 
 private val SliderWidth = 24.dp
-private val SliderCornerRadius = 12.dp
 private val GapWidth = ColoriaSpacing.md
 private val VerticalInset = ColoriaSpacing.sm
 private val MaxPickerWidth = 320.dp
@@ -65,20 +64,29 @@ fun ColorPicker(
     var sliderSize by remember { mutableStateOf(IntSize.Zero) }
     var sliderPosition by remember { mutableStateOf(0f) }
     var hueColor by remember { mutableStateOf(Color.Red) }
+    var hasInitialColor by remember { mutableStateOf(false) }
 
-    val cornerRadius = RoundedCornerShape(ColoriaRadii.Small)
+    val onColorChangeState = rememberUpdatedState(onColorChange)
+    val cornerRadius = ColoriaShapes.Small
     val markerColor = Color.White
     val markerShadow = Color.Black.copy(alpha = 0.4f)
 
     fun updateColor(position: Offset) {
         if (fieldSize.width == 0 || fieldSize.height == 0) return
-        onColorChange(colorAt(position, fieldSize, hueColor))
+        onColorChangeState.value(colorAt(position, fieldSize, hueColor))
     }
 
     fun updateHue(positionY: Float) {
         sliderPosition = positionY
         hueColor = hueAt(positionY, sliderSize)
         updateColor(fieldPosition)
+    }
+
+    LaunchedEffect(fieldSize) {
+        if (!hasInitialColor && fieldSize.width > 0 && fieldSize.height > 0) {
+            hasInitialColor = true
+            fieldPosition = Offset(0f, fieldSize.height / 2f)
+        }
     }
 
     BoxWithConstraints(modifier = modifier) {
@@ -105,13 +113,13 @@ fun ColorPicker(
                     .width(fieldWidth)
                     .clip(cornerRadius)
                     .onSizeChanged { fieldSize = it }
-                    .pointerInput(hueColor) {
+                    .pointerInput(Unit) {
                         detectTapGestures { offset ->
                             fieldPosition = clampToField(offset, fieldSize)
                             updateColor(fieldPosition)
                         }
                     }
-                    .pointerInput(hueColor) {
+                    .pointerInput(Unit) {
                         detectDragGestures { change, _ ->
                             fieldPosition = clampToField(change.position, fieldSize)
                             updateColor(fieldPosition)
@@ -148,7 +156,7 @@ fun ColorPicker(
                 modifier = Modifier
                     .height(fieldHeight)
                     .width(SliderWidth)
-                    .clip(RoundedCornerShape(SliderCornerRadius))
+                    .clip(ColoriaShapes.Pill)
                     .onSizeChanged { sliderSize = it }
                     .pointerInput(Unit) {
                         detectTapGestures { offset ->

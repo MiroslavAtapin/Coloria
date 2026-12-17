@@ -73,7 +73,6 @@ fun SettingsScreen(
                                 size = size,
                                 cornerRadiusPx = ColoriaRadii.Card.toPx(),
                                 shadow = ColoriaShadows.Small,
-                                shapeColor = cardColor,
                             )
                         }
                     }
@@ -110,13 +109,14 @@ private fun SettingRow(
                 value = checked,
                 role = Role.Switch,
                 onValueChange = onCheckedChange,
-            ),
+            )
+            .padding(horizontal = ColoriaSpacing.settingsRowHorizontal),
         horizontalArrangement = Arrangement.spacedBy(ColoriaSpacing.md),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Box(
             modifier = Modifier
-                .size(44.dp)
+                .size(ColoriaDimensions.settingsIconContainer)
                 .background(ColoriaTheme.colors.backgroundContainer, shape),
             contentAlignment = Alignment.Center,
         ) {

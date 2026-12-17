@@ -1,6 +1,27 @@
 <resources>
     <string name="app_name">Coloria</string>
-    <string name="color_match_prepare">Приготовься запоминать цвет</string>
+    <string name="nav_home">Главная</string>
     <string name="settings_title">Настройки</string>
     <string name="settings_timer">Таймер</string>
+    <string name="record_new">Новый рекорд!</string>
+
+    <string name="home_game_memory_label">01 / ПАМЯТЬ</string>
+    <string name="home_game_memory_title">Подбери цвет</string>
+    <string name="home_game_memory_description">Запомни. Повтори. Попади в тон.</string>
+    <string name="home_game_attention_label">02 / ВНИМАНИЕ</string>
+    <string name="home_game_attention_title">Найди отличие</string>
+    <string name="home_game_attention_description">Один оттенок не такой, как все.</string>
+
+    <string name="color_match_prepare">Приготовься запоминать цвет</string>
+    <string name="color_match_check">Проверить</string>
+    <string name="color_match_your_variant">Ваш\nвариант</string>
+    <string name="color_match_target_variant">Загаданный\nвариант</string>
+
+    <string name="color_spot_game_over">Игра окончена</string>
+    <string name="color_spot_try_again">Попробуешь снова?</string>
+    <string name="action_retry">Ещё раз</string>
+
+    <string name="welcome_title">Мир ярче,\nчем кажется.</string>
+    <string name="welcome_description">Замечай тонкие оттенки, запоминай\nцвета и открывай новое в привычном.</string>
+    <string name="welcome_accept">Принять</string>
 </resources>

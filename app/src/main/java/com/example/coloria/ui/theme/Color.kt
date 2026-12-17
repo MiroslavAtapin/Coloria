@@ -3,6 +3,7 @@ package com.example.coloria.ui.theme
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.graphics.Color
+import kotlin.math.pow
 
 
 @Immutable
@@ -38,14 +39,9 @@ object ColoriaPalette {
 
     val OnAccent = Color(0xFFFFFFFF)
 
-    val ShadowTint = Color(0xFF18274B)
+    val GameMemory = Color(0xFF464DEB)
 
-
-    const val SHADOW_ALPHA = 0.12f
-
-
-    const val SHADOW_ALPHA_8BIT = 31
-
+    val GameAttention = Color(0xFFDCEC92)
 
     val ShadowColor = Color(0x1F18274B)
 }
@@ -60,12 +56,10 @@ data class ColoriaColors(
     val accentSecondary: Color = ColoriaPalette.AccentSecondary,
     val textPrimary: Color = ColoriaPalette.TextPrimary,
     val textSecondary: Color = ColoriaPalette.TextSecondary,
-    val border: Color = ColoriaPalette.Border,
     val stateGood: Color = ColoriaPalette.StateGood,
     val stateGoodSoft: Color = ColoriaPalette.StateGoodSoft,
     val stateBad: Color = ColoriaPalette.StateBad,
     val onAccent: Color = ColoriaPalette.OnAccent,
-    val shadowTint: Color = ColoriaPalette.ShadowTint,
 )
 
 
@@ -73,3 +67,13 @@ internal val ColoriaColorTokens = ColoriaColors()
 
 
 internal val LocalColoriaColors = staticCompositionLocalOf { ColoriaColorTokens }
+
+
+fun Color.contentColor(): Color =
+    if (relativeLuminance() > 0.5f) ColoriaPalette.TextPrimary else Color.White
+
+private fun Color.relativeLuminance(): Float =
+    0.2126f * red.toLinear() + 0.7152f * green.toLinear() + 0.0722f * blue.toLinear()
+
+private fun Float.toLinear(): Float =
+    if (this <= 0.04045f) this / 12.92f else ((this + 0.055f) / 1.055f).pow(2.4f)

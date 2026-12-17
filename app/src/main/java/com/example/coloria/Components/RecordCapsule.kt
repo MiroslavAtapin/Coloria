@@ -5,7 +5,6 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -16,7 +15,7 @@ import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.res.painterResource
 import com.example.coloria.R
 import com.example.coloria.ui.theme.ColoriaDimensions
-import com.example.coloria.ui.theme.ColoriaRadii
+import com.example.coloria.ui.theme.ColoriaShapes
 import com.example.coloria.ui.theme.ColoriaShadowRenderer
 import com.example.coloria.ui.theme.ColoriaShadows
 import com.example.coloria.ui.theme.ColoriaSpacing
@@ -24,10 +23,10 @@ import com.example.coloria.ui.theme.ColoriaTheme
 
 @Composable
 fun RecordCapsule(
+    text: String,
     modifier: Modifier = Modifier,
-    text: String = "Новый рекорд!",
 ) {
-    val shape = RoundedCornerShape(ColoriaRadii.Maximal)
+    val shape = ColoriaShapes.Pill
     val background = ColoriaTheme.colors.stateGoodSoft
 
     Row(
@@ -36,9 +35,8 @@ fun RecordCapsule(
                 ColoriaShadowRenderer.run {
                     drawShadow(
                         size = size,
-                        cornerRadiusPx = ColoriaRadii.Maximal.toPx(),
+                        cornerRadiusPx = size.height / 2f,
                         shadow = ColoriaShadows.Small,
-                        shapeColor = background,
                     )
                 }
             }

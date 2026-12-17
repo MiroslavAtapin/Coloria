@@ -15,6 +15,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -26,6 +27,16 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.Dp
+
+import nl.dionsegijn.konfetti.compose.KonfettiView
+import nl.dionsegijn.konfetti.compose.rememberKonfettiState
+import nl.dionsegijn.konfetti.core.Angle
+import nl.dionsegijn.konfetti.core.Party
+import nl.dionsegijn.konfetti.core.Position
+import nl.dionsegijn.konfetti.core.emitter.Emitter
+
+import java.util.concurrent.TimeUnit
+
 import com.example.coloria.Components.AppBar
 import com.example.coloria.Components.Button
 import com.example.coloria.Components.ColorPicker
@@ -39,8 +50,10 @@ import com.example.coloria.utils.StreakState
 import com.example.coloria.utils.colorSimilarityPercent
 import com.example.coloria.utils.logRoundColors
 import com.example.coloria.utils.randomResultPhrase
+import nl.dionsegijn.konfetti.core.models.Size
 
 private const val PreparationSeconds = 3
+private const val MemorizeSeconds = 2
 private const val CountingBaseDurationMillis = 400
 private const val CountingPerPercentMillis = 5
 
@@ -56,21 +69,65 @@ fun ColorMatchScreen(
     streak: StreakState,
     preparationTimerEnabled: Boolean = true,
 ) {
-    var isPreparing by remember { mutableStateOf(preparationTimerEnabled) }
+    var isPreparing by remember {
+        mutableStateOf(preparationTimerEnabled)
+    }
+
     if (isPreparing) {
         PreparationContent(onFinish = { isPreparing = false })
         return
     }
 
+    val konfettiState = rememberKonfettiState()
+
+    val recordParties = listOf(
+        Party(
+            speed = 15f,
+            maxSpeed = 35f,
+            damping = 0.88f,
+            angle = Angle.RIGHT - 35,
+            spread = 100,
+            emitter = Emitter(duration = 1500, TimeUnit.MILLISECONDS).perSecond(80),
+            position = Position.Relative(0.0, 0.1),
+            colors = listOf(
+                0xFFFFD166.toInt(),
+                0xFFEF476F.toInt(),
+                0xFF06D6A0.toInt(),
+                0xFF118AB2.toInt()
+            ),
+            timeToLive = 3500,
+            size = listOf(Size.SMALL, Size.MEDIUM, Size.LARGE)
+        ),
+        Party(
+            speed = 15f,
+            maxSpeed = 35f,
+            damping = 0.88f,
+            angle = Angle.LEFT + 35,
+            spread = 100,
+            emitter = Emitter(duration = 1500, TimeUnit.MILLISECONDS).perSecond(80),
+            position = Position.Relative(1.0, 0.1),
+            colors = listOf(
+                0xFFFFD166.toInt(),
+                0xFFEF476F.toInt(),
+                0xFF06D6A0.toInt(),
+                0xFF118AB2.toInt()
+            ),
+            timeToLive = 3500,
+            size = listOf(Size.SMALL, Size.MEDIUM, Size.LARGE)
+        )
+    )
+
     var targetColor by remember { mutableStateOf(randomColor()) }
     var stage by remember { mutableStateOf(ColorMatchStage.Memorize) }
     var pickedColor by remember { mutableStateOf(Color.White) }
+    var round by remember { mutableStateOf(0) }
     var similarityPercent by remember { mutableStateOf<Int?>(null) }
     var showRecordCapsule by remember { mutableStateOf(false) }
     var roundFinished by remember { mutableStateOf(false) }
     var pickerWidth by remember { mutableStateOf<Dp?>(null) }
 
     fun startNewRound() {
+        round += 1
         targetColor = randomColor()
         pickedColor = Color.White
         similarityPercent = null
@@ -86,97 +143,137 @@ fun ColorMatchScreen(
 
         val percent = colorSimilarityPercent(targetColor, pickedColor)
 
-        logRoundColors(target = targetColor, picked = pickedColor, similarityPercent = percent)
+        logRoundColors(
+            target = targetColor,
+            picked = pickedColor,
+            similarityPercent = percent,
+        )
+
         streak.applyRound(percent)
-        showRecordCapsule = streak.isRecordBeatenJustNow
+
+        val isNewRecord = streak.isRecordBeatenJustNow
+
+        showRecordCapsule = isNewRecord
+
         streak.consumeRecordBeaten()
+
+        if (isNewRecord) {
+            konfettiState.start(recordParties)
+        }
+
         similarityPercent = percent
         stage = ColorMatchStage.Result
     }
 
-    Column(
-        modifier = Modifier.fillMaxSize(),
-        horizontalAlignment = Alignment.CenterHorizontally,
-    ) {
-        AppBar(
-            soccer = streak.soccer,
-            record = streak.record,
-            isRecordBeaten = streak.isRecordBeaten,
-            isRecordVisible = streak.isRecordLoaded,
-            onLeftIconClick = onHomeClick,
-        )
+    Box(modifier = Modifier.fillMaxSize()) {
 
-        Box(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(top = ColoriaSpacing.lg),
+        Column(
+            modifier = Modifier.fillMaxSize(),
+            horizontalAlignment = Alignment.CenterHorizontally,
         ) {
-            when (stage) {
-                ColorMatchStage.Memorize -> GameCard(backgroundColor = targetColor)
-
-                ColorMatchStage.Pick -> GameCard(backgroundColor = pickedColor)
-
-                ColorMatchStage.Result -> GameCard(
-                    backgroundColor = pickedColor,
-                    splitColor = targetColor,
-                    splitLabels = "Ваш\nвариант" to "Загаданный\nвариант",
-                )
-            }
-        }
-
-        Box(
-            modifier = Modifier
-                .fillMaxWidth()
-                .weight(1f),
-            contentAlignment = Alignment.Center,
-        ) {
-            when (stage) {
-                ColorMatchStage.Memorize -> CountdownTimer(
-                    seconds = 2,
-                    onFinish = { stage = ColorMatchStage.Pick },
-                )
-
-                ColorMatchStage.Pick -> ColorPicker(
-                    onColorChange = { pickedColor = it },
-                    modifier = Modifier.fillMaxSize(),
-                    onWidthChange = { pickerWidth = it },
-                )
-
-                ColorMatchStage.Result -> ResultContent(
-                    percent = similarityPercent ?: 0,
-                    showRecordCapsule = showRecordCapsule,
-                )
-            }
-        }
-
-        if (stage != ColorMatchStage.Memorize) {
-            Button(
-                text = if (stage == ColorMatchStage.Pick) "Проверить" else "Ещё раз",
-                onClick = {
-                    if (stage == ColorMatchStage.Pick) {
-                        finishRound()
-                    } else {
-                        startNewRound()
-                    }
-                },
-                modifier = Modifier
-                    .then(
-                        pickerWidth
-                            ?.let { Modifier.width(it) }
-                            ?: Modifier.fillMaxWidth(),
-                    )
-                    .padding(
-                        top = ColoriaSpacing.sm,
-                        bottom = ColoriaSpacing.lg,
-                    ),
+            AppBar(
+                soccer = streak.soccer,
+                record = streak.record,
+                isRecordBeaten = streak.isRecordBeaten,
+                isRecordVisible = streak.isRecordLoaded,
+                onLeftIconClick = onHomeClick,
             )
+
+            Box(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(top = ColoriaSpacing.lg),
+            ) {
+                when (stage) {
+                    ColorMatchStage.Memorize ->
+                        GameCard(backgroundColor = targetColor)
+
+                    ColorMatchStage.Pick ->
+                        GameCard(backgroundColor = pickedColor)
+
+                    ColorMatchStage.Result ->
+                        GameCard(
+                            backgroundColor = pickedColor,
+                            splitColor = targetColor,
+                            splitLabels = stringResource(
+                                R.string.color_match_your_variant
+                            ) to stringResource(
+                                R.string.color_match_target_variant
+                            ),
+                        )
+                }
+            }
+
+            Box(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .weight(1f),
+                contentAlignment = Alignment.Center,
+            ) {
+                when (stage) {
+                    ColorMatchStage.Memorize -> CountdownTimer(
+                        seconds = MemorizeSeconds,
+                        onFinish = {
+                            stage = ColorMatchStage.Pick
+                        },
+                    )
+
+                    ColorMatchStage.Pick -> key(round) {
+                        ColorPicker(
+                            onColorChange = { pickedColor = it },
+                            modifier = Modifier.fillMaxSize(),
+                            onWidthChange = { pickerWidth = it },
+                        )
+                    }
+
+                    ColorMatchStage.Result -> ResultContent(
+                        percent = similarityPercent ?: 0,
+                        showRecordCapsule = showRecordCapsule,
+                    )
+                }
+            }
+
+            if (stage != ColorMatchStage.Memorize) {
+                Button(
+                    text = if (stage == ColorMatchStage.Pick) {
+                        stringResource(R.string.color_match_check)
+                    } else {
+                        stringResource(R.string.action_retry)
+                    },
+                    onClick = {
+                        if (stage == ColorMatchStage.Pick) {
+                            finishRound()
+                        } else {
+                            startNewRound()
+                        }
+                    },
+                    modifier = Modifier
+                        .then(
+                            pickerWidth?.let {
+                                Modifier.width(it)
+                            } ?: Modifier.fillMaxWidth(),
+                        )
+                        .padding(
+                            top = ColoriaSpacing.sm,
+                            bottom = ColoriaSpacing.lg,
+                        ),
+                )
+            }
         }
+
+        // Confetti overlay
+        KonfettiView(
+            state = konfettiState,
+            modifier = Modifier.fillMaxSize(),
+        )
     }
 }
 
 @Composable
 private fun PreparationContent(onFinish: () -> Unit) {
-    var secondsLeft by remember { mutableStateOf(PreparationSeconds) }
+    var secondsLeft by remember {
+        mutableStateOf(PreparationSeconds)
+    }
 
     LaunchedEffect(Unit) {
         for (second in PreparationSeconds downTo 1) {
@@ -189,13 +286,17 @@ private fun PreparationContent(onFinish: () -> Unit) {
     Column(
         modifier = Modifier.fillMaxSize(),
         horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(ColoriaSpacing.md, Alignment.CenterVertically),
+        verticalArrangement = Arrangement.spacedBy(
+            ColoriaSpacing.md,
+            Alignment.CenterVertically,
+        ),
     ) {
         Text(
             text = secondsLeft.toString(),
             style = ColoriaTheme.typography.headlineLarge,
             color = ColoriaTheme.colors.accentPrimary,
         )
+
         Text(
             text = stringResource(R.string.color_match_prepare),
             style = ColoriaTheme.typography.bodyLarge,
@@ -210,9 +311,17 @@ private fun ResultContent(
     percent: Int,
     showRecordCapsule: Boolean,
 ) {
-    val phrase = remember(percent) { randomResultPhrase(percent) }
-    val animatedValue = remember { Animatable(0f) }
-    var displayedPercent by remember { mutableStateOf(0) }
+    val phrase = remember(percent) {
+        randomResultPhrase(percent)
+    }
+
+    val animatedValue = remember {
+        Animatable(0f)
+    }
+
+    var displayedPercent by remember {
+        mutableStateOf(0)
+    }
 
     LaunchedEffect(percent) {
         displayedPercent = 0
@@ -237,7 +346,9 @@ private fun ResultContent(
         verticalArrangement = Arrangement.spacedBy(ColoriaSpacing.lg),
     ) {
         if (showRecordCapsule) {
-            RecordCapsule()
+            RecordCapsule(
+                text = stringResource(R.string.record_new)
+            )
         }
 
         Column(
@@ -255,7 +366,9 @@ private fun ResultContent(
                 style = ColoriaTheme.typography.bodyLarge,
                 color = ColoriaTheme.colors.textSecondary,
                 textAlign = TextAlign.Center,
-                modifier = Modifier.padding(horizontal = ColoriaSpacing.lg),
+                modifier = Modifier.padding(
+                    horizontal = ColoriaSpacing.lg
+                ),
             )
         }
     }

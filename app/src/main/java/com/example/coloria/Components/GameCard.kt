@@ -10,7 +10,6 @@ import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
@@ -22,14 +21,15 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.unit.dp
+import com.example.coloria.ui.theme.ColoriaRadii
+import com.example.coloria.ui.theme.ColoriaShapes
 import com.example.coloria.ui.theme.ColoriaShadowRenderer
 import com.example.coloria.ui.theme.ColoriaShadows
 import com.example.coloria.ui.theme.ColoriaSpacing
 import com.example.coloria.ui.theme.ColoriaTheme
-import kotlin.math.pow
+import com.example.coloria.ui.theme.contentColor
 
-private const val CARD_ASPECT_RATIO = 370f / 430f
+private const val CardAspectRatio = 370f / 430f
 
 @Composable
 fun GameCard(
@@ -39,20 +39,18 @@ fun GameCard(
     splitLabels: Pair<String, String>? = null,
     content: @Composable ColumnScope.() -> Unit = {},
 ) {
-    val cornerRadius = 48.dp
-    val shape = RoundedCornerShape(cornerRadius)
+    val shape = ColoriaShapes.Field
 
     Box(
         modifier = modifier
             .fillMaxWidth()
-            .aspectRatio(CARD_ASPECT_RATIO)
+            .aspectRatio(CardAspectRatio)
             .drawBehind {
                 ColoriaShadowRenderer.run {
                     drawShadow(
                         size = size,
-                        cornerRadiusPx = cornerRadius.toPx(),
+                        cornerRadiusPx = ColoriaRadii.Field.toPx(),
                         shadow = ColoriaShadows.Medium,
-                        shapeColor = backgroundColor,
                     )
                 }
             }
@@ -71,7 +69,7 @@ fun GameCard(
         Column(
             modifier = Modifier
                 .fillMaxSize()
-                .padding(ColoriaSpacing.md),
+                .padding(ColoriaSpacing.lg),
             verticalArrangement = Arrangement.spacedBy(ColoriaSpacing.lg),
             content = content,
         )
@@ -81,7 +79,11 @@ fun GameCard(
                 modifier = Modifier
                     .align(Alignment.BottomCenter)
                     .fillMaxWidth()
-                    .padding(ColoriaSpacing.md),
+                    .padding(
+                        start = ColoriaSpacing.lg,
+                        end = ColoriaSpacing.lg,
+                        bottom = ColoriaSpacing.lg,
+                    ),
                 horizontalArrangement = Arrangement.SpaceEvenly,
             ) {
                 SplitLabel(
@@ -108,26 +110,11 @@ private fun SplitLabel(
     Text(
         text = text,
         style = ColoriaTheme.typography.bodyMedium,
-        color = adaptiveTextColor(backgroundColor, ColoriaTheme.colors.textPrimary),
+        color = backgroundColor.contentColor(),
         textAlign = TextAlign.Center,
         modifier = modifier,
     )
 }
-
-private fun adaptiveTextColor(background: Color, darkColor: Color): Color =
-    if (relativeLuminance(background) > 0.5f) darkColor else Color.White
-
-private fun relativeLuminance(color: Color): Float =
-    0.2126f * toLinear(color.red) +
-        0.7152f * toLinear(color.green) +
-        0.0722f * toLinear(color.blue)
-
-private fun toLinear(channel: Float): Float =
-    if (channel <= 0.04045f) {
-        channel / 12.92f
-    } else {
-        ((channel + 0.055f) / 1.055f).pow(2.4f)
-    }
 
 @Composable
 private fun rememberRandomCardColor(): Color = remember {

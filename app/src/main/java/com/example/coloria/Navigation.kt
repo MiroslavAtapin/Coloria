@@ -1,5 +1,7 @@
 package com.example.coloria
 
+import androidx.compose.animation.Crossfade
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
@@ -37,6 +39,8 @@ enum class Screen {
     ColorMatch,
     ColorSpot,
 }
+
+private const val ScreenTransitionMillis = 180
 
 @Composable
 fun AppNavigation() {
@@ -77,38 +81,43 @@ fun AppNavigation() {
     ) {
         if (isWelcomeShown == null) return@Box
 
-        when (currentScreen) {
-            Screen.Welcome -> WelcomeScreen(
-                onAcceptClick = {
-                    currentScreen = Screen.Home
-                    scope.launch { storage.markWelcomeShown() }
-                },
-            )
+        Crossfade(
+            targetState = currentScreen,
+            animationSpec = tween(durationMillis = ScreenTransitionMillis),
+        ) { screen ->
+            when (screen) {
+                Screen.Welcome -> WelcomeScreen(
+                    onAcceptClick = {
+                        currentScreen = Screen.Home
+                        scope.launch { storage.markWelcomeShown() }
+                    },
+                )
 
-            Screen.Home -> HomeScreen(
-                onGameOneClick = { currentScreen = Screen.ColorMatch },
-                onGameTwoClick = { currentScreen = Screen.ColorSpot },
-                onSettingsClick = { currentScreen = Screen.Settings },
-            )
+                Screen.Home -> HomeScreen(
+                    onGameOneClick = { currentScreen = Screen.ColorMatch },
+                    onGameTwoClick = { currentScreen = Screen.ColorSpot },
+                    onSettingsClick = { currentScreen = Screen.Settings },
+                )
 
-            Screen.Settings -> SettingsScreen(
-                settings = settings,
-                onHomeClick = { currentScreen = Screen.Home },
-                onTimerChange = { enabled ->
-                    scope.launch { settingsStorage?.setPreparationTimerEnabled(enabled) }
-                },
-            )
+                Screen.Settings -> SettingsScreen(
+                    settings = settings,
+                    onHomeClick = { currentScreen = Screen.Home },
+                    onTimerChange = { enabled ->
+                        scope.launch { settingsStorage?.setPreparationTimerEnabled(enabled) }
+                    },
+                )
 
-            Screen.ColorMatch -> ColorMatchScreen(
-                onHomeClick = { currentScreen = Screen.Home },
-                streak = streak,
-                preparationTimerEnabled = settings.preparationTimerEnabled,
-            )
+                Screen.ColorMatch -> ColorMatchScreen(
+                    onHomeClick = { currentScreen = Screen.Home },
+                    streak = streak,
+                    preparationTimerEnabled = settings.preparationTimerEnabled,
+                )
 
-            Screen.ColorSpot -> ColorSpotScreen(
-                onHomeClick = { currentScreen = Screen.Home },
-                streak = spotStreak,
-            )
+                Screen.ColorSpot -> ColorSpotScreen(
+                    onHomeClick = { currentScreen = Screen.Home },
+                    streak = spotStreak,
+                )
+            }
         }
     }
 }

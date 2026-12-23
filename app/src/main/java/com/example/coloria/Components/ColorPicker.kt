@@ -31,6 +31,7 @@ import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
 import com.example.coloria.ui.theme.ColoriaShapes
 import com.example.coloria.ui.theme.ColoriaSpacing
+import com.example.coloria.utils.rememberHaptics
 
 private val HueColors = listOf(
     Color(0xFFFF0000),
@@ -66,20 +67,22 @@ fun ColorPicker(
     var hueColor by remember { mutableStateOf(Color.Red) }
     var hasInitialColor by remember { mutableStateOf(false) }
 
+    val haptics = rememberHaptics()
     val onColorChangeState = rememberUpdatedState(onColorChange)
     val cornerRadius = ColoriaShapes.Small
     val markerColor = Color.White
     val markerShadow = Color.Black.copy(alpha = 0.4f)
 
-    fun updateColor(position: Offset) {
+    fun updateColor(position: Offset, dragging: Boolean) {
         if (fieldSize.width == 0 || fieldSize.height == 0) return
+        haptics.pickerTick(dragging)
         onColorChangeState.value(colorAt(position, fieldSize, hueColor))
     }
 
-    fun updateHue(positionY: Float) {
+    fun updateHue(positionY: Float, dragging: Boolean) {
         sliderPosition = positionY
         hueColor = hueAt(positionY, sliderSize)
-        updateColor(fieldPosition)
+        updateColor(fieldPosition, dragging)
     }
 
     LaunchedEffect(fieldSize) {
@@ -116,13 +119,13 @@ fun ColorPicker(
                     .pointerInput(Unit) {
                         detectTapGestures { offset ->
                             fieldPosition = clampToField(offset, fieldSize)
-                            updateColor(fieldPosition)
+                            updateColor(fieldPosition, dragging = false)
                         }
                     }
                     .pointerInput(Unit) {
                         detectDragGestures { change, _ ->
                             fieldPosition = clampToField(change.position, fieldSize)
-                            updateColor(fieldPosition)
+                            updateColor(fieldPosition, dragging = true)
                         }
                     },
             ) {
@@ -160,12 +163,12 @@ fun ColorPicker(
                     .onSizeChanged { sliderSize = it }
                     .pointerInput(Unit) {
                         detectTapGestures { offset ->
-                            updateHue(offset.y.coerceIn(0f, sliderSize.height.toFloat()))
+                            updateHue(offset.y.coerceIn(0f, sliderSize.height.toFloat()), dragging = false)
                         }
                     }
                     .pointerInput(Unit) {
                         detectDragGestures { change, _ ->
-                            updateHue(change.position.y.coerceIn(0f, sliderSize.height.toFloat()))
+                            updateHue(change.position.y.coerceIn(0f, sliderSize.height.toFloat()), dragging = true)
                         }
                     },
             ) {

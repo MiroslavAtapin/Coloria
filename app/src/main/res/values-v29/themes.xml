@@ -1,0 +1,7 @@
+<resources>
+    <style name="Theme.Coloria" parent="Base.Theme.Coloria">
+        <item name="android:windowLightNavigationBar">true</item>
+        <item name="android:isLightTheme">true</item>
+        <item name="android:forceDarkAllowed">false</item>
+    </style>
+</resources>

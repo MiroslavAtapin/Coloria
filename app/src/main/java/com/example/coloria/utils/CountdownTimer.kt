@@ -24,6 +24,7 @@ fun CountdownTimer(
     onFinish: () -> Unit = {},
 ) {
     val totalMillis = seconds * 1000L
+    val haptics = rememberHaptics()
 
     var millisLeft by remember(seconds) {
         mutableLongStateOf(totalMillis)
@@ -31,10 +32,15 @@ fun CountdownTimer(
 
     LaunchedEffect(seconds) {
         millisLeft = totalMillis
+        val pulses = ProgressPulses()
 
         while (millisLeft > 0) {
             delay(TICK_MS)
             millisLeft = (millisLeft - TICK_MS).coerceAtLeast(0)
+            val elapsed = totalMillis - millisLeft
+            if (elapsed * ProgressPulses.Steps >= totalMillis) {
+                pulses.next(elapsed.toFloat(), totalMillis.toInt(), elapsed)?.let(haptics::progress)
+            }
         }
 
         onFinish()

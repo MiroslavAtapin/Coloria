@@ -106,7 +106,7 @@ fun ColorSpotScreen(
         if (index == spotIndex) {
             streak.applyRound(WIN_PERCENT)
             showRecordCapsule = streak.isRecordBeatenJustNow
-            if (showRecordCapsule) haptics.newRecord()
+            if (showRecordCapsule) haptics.newRecord() else haptics.buttonTap()
             streak.consumeRecordBeaten()
             nextRound()
         } else {

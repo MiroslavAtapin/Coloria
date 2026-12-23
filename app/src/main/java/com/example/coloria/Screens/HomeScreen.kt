@@ -43,6 +43,7 @@ import com.example.coloria.ui.theme.ColoriaSpacing
 import com.example.coloria.ui.theme.ColoriaTheme
 import com.example.coloria.ui.theme.contentColor
 import com.example.coloria.ui.theme.proportionalScreenWidth
+import com.example.coloria.utils.rememberHaptics
 
 private const val CardAspectRatio = 295f / 176f
 
@@ -132,6 +133,7 @@ private fun GameEntryCard(
     onClick: () -> Unit,
 ) {
     val shape = RoundedCornerShape(CardCornerRadius)
+    val haptics = rememberHaptics()
 
     Box(
         modifier = Modifier
@@ -149,7 +151,10 @@ private fun GameEntryCard(
             .background(backgroundColor)
             .clickable(
                 role = Role.Button,
-                onClick = onClick,
+                onClick = {
+                    haptics.buttonTap()
+                    onClick()
+                },
             ),
     ) {
         Image(

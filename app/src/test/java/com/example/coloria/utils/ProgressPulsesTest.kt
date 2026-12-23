@@ -7,13 +7,13 @@ import org.junit.Test
 class ProgressPulsesTest {
     @Test
     fun countdownAndScoresUseTheSameRamp() {
-        for (target in listOf(25, 80, 100, 3000)) {
+        for (target in listOf(25, 80, 100, 2000, 3000)) {
             val pulses = ProgressPulses()
             val amplitudes = (0..6).map { step ->
                 val value = target * step / 6f
                 progressAmplitude(requireNotNull(pulses.next(value, target, step * 100L)))
             }
-            assertEquals(listOf(8, 9, 12, 18, 25, 35, 48), amplitudes)
+            assertEquals(listOf(60, 63, 72, 87, 108, 135, 168), amplitudes)
         }
     }
 

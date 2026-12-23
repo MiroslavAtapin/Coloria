@@ -1,13 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
 
-    <style name="Theme.Coloria" parent="android:Theme.Material.Light.NoActionBar">
+    <style name="Base.Theme.Coloria" parent="android:Theme.Material.Light.NoActionBar">
         <item name="android:windowBackground">@color/color_background_primary</item>
         <item name="android:colorBackground">@color/color_background_primary</item>
-        <item name="android:isLightTheme">true</item>
-        <item name="android:forceDarkAllowed">false</item>
         <item name="android:windowLightStatusBar">true</item>
-        <item name="android:windowLightNavigationBar">true</item>
         <item name="android:statusBarColor">@android:color/transparent</item>
         <item name="android:navigationBarColor">@android:color/transparent</item>
         <item name="android:colorAccent">@color/color_accent_primary</item>
@@ -17,4 +14,5 @@
         <item name="android:textColorSecondary">@color/color_text_secondary</item>
     </style>
 
+    <style name="Theme.Coloria" parent="Base.Theme.Coloria" />
 </resources>

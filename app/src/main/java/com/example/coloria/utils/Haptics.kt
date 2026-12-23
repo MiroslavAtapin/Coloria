@@ -2,12 +2,14 @@ package com.example.coloria.utils
 
 import android.media.AudioAttributes
 import android.os.Build
+import android.os.SystemClock
 import android.os.VibrationEffect
 import android.os.Vibrator
 import android.os.VibratorManager
 import android.provider.Settings
 import android.view.HapticFeedbackConstants
 import android.view.View
+import androidx.annotation.ChecksSdkIntAtLeast
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
@@ -38,35 +40,47 @@ internal class Haptics(private val view: View, private val isEnabled: () -> Bool
             .build()
     }
 
-    fun buttonTap() = play(HapticFeedbackConstants.CLOCK_TICK) {
-        VibrationEffect.createOneShot(7L, 22)
+    private var lastPickerPulse = -PickerIntervalMs
+
+    fun buttonTap() = play(HapticFeedbackConstants.VIRTUAL_KEY) {
+        VibrationEffect.createOneShot(16L, 110)
+    }
+
+    fun pickerTick(dragging: Boolean) {
+        val now = SystemClock.uptimeMillis()
+        if (dragging && now - lastPickerPulse < PickerIntervalMs) return
+        lastPickerPulse = now
+        play(HapticFeedbackConstants.CLOCK_TICK) {
+            VibrationEffect.createOneShot(12L, 85)
+        }
     }
 
     fun progress(fraction: Float) {
-        val fallback = if (fraction >= 0.5f) HapticFeedbackConstants.CLOCK_TICK else null
-        play(fallback) { VibrationEffect.createOneShot(9L, progressAmplitude(fraction)) }
+        val fallback = if (fraction < 0.65f) HapticFeedbackConstants.CLOCK_TICK else HapticFeedbackConstants.VIRTUAL_KEY
+        play(fallback) { VibrationEffect.createOneShot(18L, progressAmplitude(fraction)) }
     }
 
     fun newRecord() = play(
         if (Build.VERSION.SDK_INT >= 30) HapticFeedbackConstants.CONFIRM else HapticFeedbackConstants.VIRTUAL_KEY
     ) {
-        VibrationEffect.createWaveform(longArrayOf(12, 54, 18), intArrayOf(36, 0, 65), -1)
+        VibrationEffect.createWaveform(longArrayOf(18, 60, 24), intArrayOf(110, 0, 175), -1)
     }
 
     fun error() = play(
         if (Build.VERSION.SDK_INT >= 30) HapticFeedbackConstants.REJECT else HapticFeedbackConstants.LONG_PRESS
     ) {
-        VibrationEffect.createOneShot(42L, 145)
+        VibrationEffect.createOneShot(45L, 205)
     }
 
+    @ChecksSdkIntAtLeast(api = Build.VERSION_CODES.O, lambda = 1)
     @Suppress("DEPRECATION")
-    private inline fun play(fallback: Int?, effect: () -> VibrationEffect) {
+    private inline fun play(fallback: Int, effect: () -> VibrationEffect) {
         if (!isEnabled() || !view.hasWindowFocus() || !view.isHapticFeedbackEnabled) return
         try {
             val motor = device ?: return
             if (!motor.hasVibrator()) return
-            if (Build.VERSION.SDK_INT < 26 || !motor.hasAmplitudeControl()) {
-                if (fallback != null) view.performHapticFeedback(fallback)
+            if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O || !motor.hasAmplitudeControl()) {
+                view.performHapticFeedback(fallback)
                 return
             }
             if (Build.VERSION.SDK_INT < 33 && Settings.System.getInt(
@@ -79,9 +93,11 @@ internal class Haptics(private val view: View, private val isEnabled: () -> Bool
     }
 }
 
+private const val PickerIntervalMs = 65L
+
 internal fun progressAmplitude(fraction: Float): Int {
     val progress = fraction.coerceIn(0f, 1f)
-    return 8 + (40 * progress * progress).toInt()
+    return 60 + (108 * progress * progress + 0.5f).toInt()
 }
 
 internal class ProgressPulses {

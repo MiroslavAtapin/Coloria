@@ -46,6 +46,7 @@ fun SettingsScreen(
     settings: AppSettings,
     onHomeClick: () -> Unit,
     onTimerChange: (Boolean) -> Unit,
+    onVibrationChange: (Boolean) -> Unit,
 ) {
     BackHandler(onBack = onHomeClick)
 
@@ -85,6 +86,12 @@ fun SettingsScreen(
                     label = stringResource(R.string.settings_timer),
                     checked = settings.preparationTimerEnabled,
                     onCheckedChange = onTimerChange,
+                )
+                SettingRow(
+                    iconRes = R.drawable.ic_vibration,
+                    label = stringResource(R.string.settings_vibration),
+                    checked = settings.vibrationEnabled,
+                    onCheckedChange = onVibrationChange,
                 )
             }
         }

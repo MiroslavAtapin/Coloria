@@ -20,9 +20,11 @@ import java.io.IOException
 private const val SETTINGS_DATASTORE_NAME = "coloria_settings"
 private val Context.settingsDataStore by preferencesDataStore(name = SETTINGS_DATASTORE_NAME)
 private val PREPARATION_TIMER_ENABLED_KEY = booleanPreferencesKey("preparation_timer_enabled")
+private val VIBRATION_ENABLED_KEY = booleanPreferencesKey("vibration_enabled")
 
 data class AppSettings(
     val preparationTimerEnabled: Boolean = true,
+    val vibrationEnabled: Boolean = true,
 )
 
 class SettingsStorage(context: Context) {
@@ -35,10 +37,13 @@ class SettingsStorage(context: Context) {
         .map { preferences ->
             AppSettings(
                 preparationTimerEnabled = preferences[PREPARATION_TIMER_ENABLED_KEY] ?: true,
+                vibrationEnabled = preferences[VIBRATION_ENABLED_KEY] ?: true,
             )
         }
 
     suspend fun setPreparationTimerEnabled(enabled: Boolean) = dataStore.edit { it[PREPARATION_TIMER_ENABLED_KEY] = enabled }
+
+    suspend fun setVibrationEnabled(enabled: Boolean) = dataStore.edit { it[VIBRATION_ENABLED_KEY] = enabled }
 }
 
 val LocalAppSettings = compositionLocalOf { AppSettings() }

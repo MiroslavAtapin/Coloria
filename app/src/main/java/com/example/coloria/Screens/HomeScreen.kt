@@ -34,6 +34,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.example.coloria.R
+import com.example.coloria.Components.SecondaryButton
 import com.example.coloria.ui.theme.ColoriaPalette
 import com.example.coloria.ui.theme.ColoriaRadii
 import com.example.coloria.ui.theme.ColoriaShadowRenderer
@@ -110,13 +111,10 @@ fun HomeScreen(
             }
         }
 
-        Text(
+        SecondaryButton(
             text = stringResource(R.string.settings_title),
-            style = ColoriaTheme.typography.bodyMedium,
-            color = ColoriaTheme.colors.textSecondary,
-            modifier = Modifier
-                .clickable(role = Role.Button, onClick = onSettingsClick)
-                .padding(horizontal = ColoriaSpacing.lg, vertical = ColoriaSpacing.lg),
+            onClick = onSettingsClick,
+            modifier = Modifier.padding(vertical = ColoriaSpacing.sm),
         )
     }
 }

@@ -9,8 +9,10 @@ const val COLORIA_LOG_TAG = "Coloria"
 private fun Float.toChannel(): Int =
     (this * 255f).roundToInt().coerceIn(0, 255)
 
-fun Color.toRgbString(): String =
-    "rgb(${red.toChannel()}, ${green.toChannel()}, ${blue.toChannel()})"
+fun Color.rgbChannels(separator: String = ","): String =
+    "${red.toChannel()}$separator${green.toChannel()}$separator${blue.toChannel()}"
+
+fun Color.toRgbString(): String = "rgb(${rgbChannels(", ")})"
 
 fun Color.toHexString(): String {
     fun Int.hex(): String = toString(16).padStart(2, '0').uppercase()

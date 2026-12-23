@@ -73,51 +73,61 @@ fun AppNavigation() {
         )
     }
 
-    Box(
-        modifier = Modifier
-            .fillMaxSize()
-            .safeDrawingPadding()
-            .padding(horizontal = ColoriaSpacing.screenHorizontal),
-    ) {
-        if (isWelcomeShown == null) return@Box
+    if (isWelcomeShown == null) return
 
-        Crossfade(
-            targetState = currentScreen,
-            animationSpec = tween(durationMillis = ScreenTransitionMillis),
-        ) { screen ->
-            when (screen) {
-                Screen.Welcome -> WelcomeScreen(
+    val screenModifier = Modifier
+        .fillMaxSize()
+        .safeDrawingPadding()
+        .padding(horizontal = ColoriaSpacing.screenHorizontal)
+
+    Crossfade(
+        targetState = currentScreen,
+        animationSpec = tween(durationMillis = ScreenTransitionMillis),
+    ) { screen ->
+        when (screen) {
+            Screen.Welcome -> Box(screenModifier) {
+                WelcomeScreen(
                     onAcceptClick = {
                         currentScreen = Screen.Home
                         scope.launch { storage.markWelcomeShown() }
                     },
                 )
+            }
 
-                Screen.Home -> HomeScreen(
+            Screen.Home -> Box(screenModifier) {
+                HomeScreen(
                     onGameOneClick = { currentScreen = Screen.ColorMatch },
                     onGameTwoClick = { currentScreen = Screen.ColorSpot },
                     onSettingsClick = { currentScreen = Screen.Settings },
                 )
+            }
 
-                Screen.Settings -> SettingsScreen(
+            Screen.Settings -> Box(screenModifier) {
+                SettingsScreen(
                     settings = settings,
                     onHomeClick = { currentScreen = Screen.Home },
                     onTimerChange = { enabled ->
                         scope.launch { settingsStorage?.setPreparationTimerEnabled(enabled) }
                     },
+                    onVibrationChange = { enabled ->
+                        scope.launch { settingsStorage?.setVibrationEnabled(enabled) }
+                    },
                 )
+            }
 
-                Screen.ColorMatch -> ColorMatchScreen(
+            Screen.ColorMatch -> Box(screenModifier) {
+                ColorMatchScreen(
                     onHomeClick = { currentScreen = Screen.Home },
                     streak = streak,
                     preparationTimerEnabled = settings.preparationTimerEnabled,
                 )
-
-                Screen.ColorSpot -> ColorSpotScreen(
-                    onHomeClick = { currentScreen = Screen.Home },
-                    streak = spotStreak,
-                )
             }
+
+            Screen.ColorSpot -> ColorSpotScreen(
+                onHomeClick = { currentScreen = Screen.Home },
+                streak = spotStreak,
+                gameModifier = screenModifier,
+            )
         }
     }
 }

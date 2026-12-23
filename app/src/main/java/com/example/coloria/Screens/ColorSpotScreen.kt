@@ -1,5 +1,6 @@
 package com.example.coloria.Screens
 
+import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -10,8 +11,11 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -33,6 +37,7 @@ import androidx.compose.ui.unit.Dp
 import com.example.coloria.Components.AppBar
 import com.example.coloria.Components.Button
 import com.example.coloria.Components.RecordCapsule
+import com.example.coloria.Components.SecondaryButton
 import com.example.coloria.R
 import com.example.coloria.ui.theme.ColoriaDimensions
 import com.example.coloria.ui.theme.ColoriaRadii
@@ -43,11 +48,14 @@ import com.example.coloria.ui.theme.ColoriaSpacing
 import com.example.coloria.ui.theme.ColoriaTheme
 import com.example.coloria.ui.theme.contentColor
 import com.example.coloria.utils.StreakState
+import com.example.coloria.utils.rememberHaptics
 import com.example.coloria.utils.colorSimilarityPercent
+import com.example.coloria.utils.rgbChannels
 import kotlin.math.abs
 import kotlin.random.Random
 
 private const val GridSize = 3
+private val MaxGridWidth = ColoriaDimensions.spotTile * GridSize + ColoriaSpacing.spotTileGap * (GridSize - 1)
 private const val WIN_PERCENT = 100
 private const val LOSE_PERCENT = 0
 private const val MaxChannelShift = 255
@@ -56,13 +64,16 @@ private const val CoarseChannelShift = 8
 enum class ColorSpotStage {
     Playing,
     Lost,
+    Comparing,
 }
 
 @Composable
 fun ColorSpotScreen(
     onHomeClick: () -> Unit,
     streak: StreakState,
+    gameModifier: Modifier = Modifier.fillMaxSize(),
 ) {
+    val haptics = rememberHaptics()
     var round by remember { mutableStateOf(1) }
     var baseColor by remember { mutableStateOf(randomBaseColor()) }
     var spotColor by remember { mutableStateOf(spotColorFor(baseColor, randomSimilarityForRound(1))) }
@@ -95,17 +106,28 @@ fun ColorSpotScreen(
         if (index == spotIndex) {
             streak.applyRound(WIN_PERCENT)
             showRecordCapsule = streak.isRecordBeatenJustNow
+            if (showRecordCapsule) haptics.newRecord()
             streak.consumeRecordBeaten()
             nextRound()
         } else {
             streak.applyRound(LOSE_PERCENT)
+            haptics.error()
             pickedIndex = index
             stage = ColorSpotStage.Lost
         }
     }
 
+    if (stage == ColorSpotStage.Comparing) {
+        ColorSpotComparison(
+            baseColor = baseColor,
+            spotColor = spotColor,
+            onClose = { stage = ColorSpotStage.Lost },
+        )
+        return
+    }
+
     Column(
-        modifier = Modifier.fillMaxSize(),
+        modifier = gameModifier,
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
         AppBar(
@@ -119,15 +141,12 @@ fun ColorSpotScreen(
         BoxWithConstraints(
             modifier = Modifier
                 .fillMaxWidth()
-                .weight(1f)
-                .padding(top = ColoriaSpacing.lg),
+                .weight(1f),
         ) {
             val tileGap = ColoriaSpacing.spotTileGap
-            val tileSize = minOf(
-                ColoriaDimensions.spotTile,
-                (maxWidth - tileGap * (GridSize - 1)) / GridSize,
-            )
-            val gridWidth = tileSize * GridSize + tileGap * (GridSize - 1)
+            val gridWidth = minOf(maxWidth, MaxGridWidth, maxHeight * 0.6f)
+                .coerceAtLeast(tileGap * (GridSize - 1))
+            val tileSize = (gridWidth - tileGap * (GridSize - 1)) / GridSize
             val isLost = stage == ColorSpotStage.Lost
 
             Column(
@@ -135,12 +154,11 @@ fun ColorSpotScreen(
                 horizontalAlignment = Alignment.CenterHorizontally,
             ) {
                 Box(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .weight(1f),
+                    modifier = Modifier.weight(1f).fillMaxWidth(),
                     contentAlignment = Alignment.Center,
                 ) {
                     Column(
+                        modifier = Modifier.verticalScroll(rememberScrollState()).padding(vertical = ColoriaSpacing.sm),
                         horizontalAlignment = Alignment.CenterHorizontally,
                         verticalArrangement = Arrangement.spacedBy(ColoriaSpacing.sm),
                     ) {
@@ -176,11 +194,13 @@ fun ColorSpotScreen(
                     onTileClick = ::onTileClick,
                 )
 
-                Box(
+                Column(
                     modifier = Modifier
-                        .fillMaxWidth()
-                        .weight(1f),
-                    contentAlignment = Alignment.Center,
+                        .weight(1f)
+                        .verticalScroll(rememberScrollState())
+                        .padding(vertical = ColoriaSpacing.sm),
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.spacedBy(ColoriaSpacing.sm, Alignment.CenterVertically),
                 ) {
                     if (isLost) {
                         Button(
@@ -188,12 +208,61 @@ fun ColorSpotScreen(
                             onClick = ::restartGame,
                             modifier = Modifier.width(gridWidth),
                         )
+                        SecondaryButton(
+                            text = stringResource(R.string.color_spot_show_colors),
+                            onClick = { stage = ColorSpotStage.Comparing },
+                        )
                     }
                 }
             }
         }
     }
 }
+
+@Composable
+private fun ColorSpotComparison(baseColor: Color, spotColor: Color, onClose: () -> Unit) {
+    BackHandler(onBack = onClose)
+
+    Box(Modifier.fillMaxSize()) {
+        Column(Modifier.fillMaxSize()) {
+            val half = Modifier.fillMaxWidth().weight(1f)
+            ComparisonHalf(baseColor, stringResource(R.string.color_compare_yours), half)
+            ComparisonHalf(spotColor, stringResource(R.string.color_compare_target), half)
+        }
+        Button(
+            text = stringResource(R.string.action_back),
+            onClick = onClose,
+            modifier = Modifier
+                .align(Alignment.BottomCenter)
+                .safeDrawingPadding()
+                .padding(horizontal = ColoriaSpacing.screenHorizontal)
+                .padding(bottom = ColoriaSpacing.lg)
+                .width(MaxGridWidth),
+        )
+    }
+}
+
+@Composable
+private fun ComparisonHalf(color: Color, label: String, modifier: Modifier) {
+    val textColor = color.contentColor()
+    Column(
+        modifier = modifier.background(color),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(ColoriaSpacing.xs, Alignment.CenterVertically),
+    ) {
+        Text(
+            text = label,
+            style = ColoriaTheme.typography.titleLarge,
+            color = textColor,
+        )
+        Text(
+            text = color.rgbChannels(),
+            style = ColoriaTheme.typography.bodyMedium,
+            color = textColor,
+        )
+    }
+}
+
 @Composable
 private fun ColorSpotGrid(
     baseColor: Color,

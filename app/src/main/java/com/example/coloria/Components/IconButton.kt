@@ -19,6 +19,7 @@ import com.example.coloria.ui.theme.ColoriaShapes
 import com.example.coloria.ui.theme.ColoriaShadowRenderer
 import com.example.coloria.ui.theme.ColoriaShadows
 import com.example.coloria.ui.theme.ColoriaTheme
+import com.example.coloria.utils.rememberHaptics
 
 @Composable
 fun IconButton(
@@ -27,6 +28,7 @@ fun IconButton(
     modifier: Modifier = Modifier,
     contentDescription: String? = null
 ) {
+    val haptics = rememberHaptics()
     val backgroundColor = ColoriaTheme.colors.backgroundSurface
 
     val iconPainter: Painter = painterResource(id = iconResId)
@@ -47,7 +49,10 @@ fun IconButton(
             .background(backgroundColor)
             .clickable(
                 role = Role.Button,
-                onClick = onClick,
+                onClick = {
+                    haptics.buttonTap()
+                    onClick()
+                },
             ),
         contentAlignment = Alignment.Center
     ) {

@@ -1,6 +1,8 @@
 
 package com.example.coloria.Screens
 
+import android.os.SystemClock
+
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -46,6 +48,9 @@ import com.example.coloria.R
 import com.example.coloria.ui.theme.ColoriaSpacing
 import com.example.coloria.ui.theme.ColoriaTheme
 import com.example.coloria.utils.CountdownTimer
+import com.example.coloria.utils.ProgressPulses
+import com.example.coloria.utils.STREAK_STEP_PERCENT
+import com.example.coloria.utils.rememberHaptics
 import com.example.coloria.utils.StreakState
 import com.example.coloria.utils.colorSimilarityPercent
 import com.example.coloria.utils.logRoundColors
@@ -271,14 +276,21 @@ fun ColorMatchScreen(
 
 @Composable
 private fun PreparationContent(onFinish: () -> Unit) {
+    val haptics = rememberHaptics()
     var secondsLeft by remember {
         mutableStateOf(PreparationSeconds)
     }
 
     LaunchedEffect(Unit) {
-        for (second in PreparationSeconds downTo 1) {
-            secondsLeft = second
-            delay(1_000L)
+        val duration = PreparationSeconds * 1000L
+        val start = SystemClock.uptimeMillis()
+        val pulses = ProgressPulses()
+        for (tick in 0..ProgressPulses.Steps) {
+            val deadline = start + tick * duration / ProgressPulses.Steps
+            delay((deadline - SystemClock.uptimeMillis()).coerceAtLeast(0L))
+            val elapsed = SystemClock.uptimeMillis() - start
+            secondsLeft = ((duration - elapsed + 999) / 1000).toInt().coerceAtLeast(1)
+            pulses.next(elapsed.toFloat(), duration.toInt(), elapsed)?.let(haptics::progress)
         }
         onFinish()
     }
@@ -323,7 +335,10 @@ private fun ResultContent(
         mutableStateOf(0)
     }
 
+    val haptics = rememberHaptics()
     LaunchedEffect(percent) {
+        val pulses = ProgressPulses()
+        val start = SystemClock.uptimeMillis()
         displayedPercent = 0
         animatedValue.snapTo(0f)
 
@@ -336,9 +351,14 @@ private fun ResultContent(
             ),
         ) {
             displayedPercent = value.toInt()
+            pulses.next(value, percent, SystemClock.uptimeMillis() - start)?.let(haptics::progress)
         }
 
         displayedPercent = percent
+        if (showRecordCapsule || percent < STREAK_STEP_PERCENT) {
+            delay(90L)
+            if (showRecordCapsule) haptics.newRecord() else haptics.error()
+        }
     }
 
     Column(

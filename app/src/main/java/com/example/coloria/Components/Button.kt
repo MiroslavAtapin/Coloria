@@ -20,6 +20,7 @@ import com.example.coloria.ui.theme.ColoriaSpacing
 import com.example.coloria.ui.theme.ColoriaShadowRenderer
 import com.example.coloria.ui.theme.ColoriaShadows
 import com.example.coloria.ui.theme.ColoriaTheme
+import com.example.coloria.utils.rememberHaptics
 
 @Composable
 fun Button(
@@ -27,6 +28,7 @@ fun Button(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    val haptics = rememberHaptics()
     val backgroundColor = ColoriaTheme.colors.accentPrimary
     val shape = ColoriaShapes.Pill
 
@@ -46,7 +48,10 @@ fun Button(
             .clip(shape)
             .clickable(
                 role = Role.Button,
-                onClick = onClick,
+                onClick = {
+                    haptics.buttonTap()
+                    onClick()
+                },
             )
             .padding(horizontal = ColoriaSpacing.buttonContentHorizontal),
         contentAlignment = Alignment.Center,

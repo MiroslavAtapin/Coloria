@@ -3,6 +3,7 @@
     <string name="nav_home">Главная</string>
     <string name="settings_title">Настройки</string>
     <string name="settings_timer">Таймер</string>
+    <string name="settings_vibration">Вибрация</string>
     <string name="record_new">Новый рекорд!</string>
 
     <string name="home_game_memory_label">01 / ПАМЯТЬ</string>
@@ -19,7 +20,11 @@
 
     <string name="color_spot_game_over">Игра окончена</string>
     <string name="color_spot_try_again">Попробуешь снова?</string>
+    <string name="color_spot_show_colors">Посмотреть цвета</string>
+    <string name="color_compare_yours">Твой цвет</string>
+    <string name="color_compare_target">Нужный цвет</string>
     <string name="action_retry">Ещё раз</string>
+    <string name="action_back">Назад</string>
 
     <string name="welcome_title">Мир ярче,\nчем кажется.</string>
     <string name="welcome_description">Замечай тонкие оттенки, запоминай\nцвета и открывай новое в привычном.</string>
